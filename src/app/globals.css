@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-barlow: var(--font-barlow-condensed), sans-serif;
+  --font-inter: var(--font-inter), sans-serif;
+}
+
+/* Default Dark Obsidian Palette (harmonized with ULVENIK COMING SOON + AppTokens) */
+:root,
+:root.theme-dark {
+  --bg-deep: #080f0c;
+  --bg-canvas: #121212;
+  --bg-editorial: #141618;
+  --bg-section: #191c1e;
+  --bg-card: #1c1c1c;
+  --bg-elevated: #272b29;
+  --border-hairline: #26282b;
+
+  --accent-primary: #2f5d50;
+  --accent-primary-hover: #255747;
+  --accent-moss: #5e7d68;
+  --accent-mint: #4a9278;
+  --accent-highlight: #95d3bb;
+
+  --text-primary: #f0ece4;
+  --text-secondary: #c9c9c9;
+  --text-muted: #8e8e8e;
+  --text-on-accent: #f5f6f2;
+
+  --danger-text: #e08a8a;
+  --danger-fill: #8b3a3a;
+  --bronze: #9b6b3d;
+  --gold: #b8920a;
+
+  color-scheme: dark;
+}
+
+/* Complete Light Mode Parity */
+:root.theme-light {
+  --bg-deep: #eceeeb;
+  --bg-canvas: #f7f7f4;
+  --bg-editorial: #f7f7f4;
+  --bg-section: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #eceeeb;
+  --border-hairline: rgba(26, 31, 29, 0.1);
+
+  --accent-primary: #2f5d50;
+  --accent-primary-hover: #244a3f;
+  --accent-moss: #4f6657;
+  --accent-mint: #2e6b57;
+  --accent-highlight: #2f5d50;
+
+  --text-primary: #1a1f1d;
+  --text-secondary: #5b655f;
+  --text-muted: #6e7872;
+  --text-on-accent: #f5f6f2;
+
+  --danger-text: #8b3a3a;
+  --danger-fill: #8b3a3a;
+  --bronze: #9b6b3d;
+  --gold: #b8920a;
+
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-inter), sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+/* Brand selection tint (matches ULVENIK COMING SOON) */
+::selection,
+*::selection,
+input::selection {
+  background-color: #2e6b57;
+  color: #f0ece4;
+  text-shadow: none;
+}
+
+/* Prevent iOS Safari auto-zoom on form fields below 768px */
+@media screen and (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Prevent browser autofill bright white/blue flashes in Dark Theme */
+:root.theme-dark input:-webkit-autofill,
+:root.theme-dark input:-webkit-autofill:hover,
+:root.theme-dark input:-webkit-autofill:focus,
+:root.theme-dark input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #191c1e inset;
+  -webkit-text-fill-color: #f0ece4;
+  caret-color: #f0ece4;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Reduce Motion accessibility preference + in-app Reduce Motion toggle */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
