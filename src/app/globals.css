@@ -19,18 +19,27 @@
   --accent-primary: #2f5d50;
   --accent-primary-hover: #255747;
   --accent-moss: #5e7d68;
-  --accent-mint: #4a9278;
+  --accent-mint: #5eb394;
   --accent-highlight: #95d3bb;
 
   --text-primary: #f0ece4;
   --text-secondary: #c9c9c9;
-  --text-muted: #8e8e8e;
+  --text-muted: #9e9e9e;
   --text-on-accent: #f5f6f2;
 
-  --danger-text: #e08a8a;
+  --danger-text: #f09494;
   --danger-fill: #8b3a3a;
+  --status-danger: #f09494;
+  --status-warning: #e6b85c;
+  --status-success: #72c4a3;
   --bronze: #9b6b3d;
   --gold: #b8920a;
+
+  /* Crisp Ulvenik Motion Curve Tokens (GPU-only, <= 280ms) */
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-route: 260ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: dark;
 }
@@ -48,26 +57,334 @@
   --accent-primary: #2f5d50;
   --accent-primary-hover: #244a3f;
   --accent-moss: #4f6657;
-  --accent-mint: #2e6b57;
+  --accent-mint: #296350;
   --accent-highlight: #2f5d50;
 
   --text-primary: #1a1f1d;
-  --text-secondary: #5b655f;
-  --text-muted: #6e7872;
+  --text-secondary: #48514c;
+  --text-muted: #5a635e;
   --text-on-accent: #f5f6f2;
 
-  --danger-text: #8b3a3a;
+  --danger-text: #9f2d2d;
   --danger-fill: #8b3a3a;
+  --status-danger: #9f2d2d;
+  --status-warning: #8c5a00;
+  --status-success: #245a47;
   --bronze: #9b6b3d;
   --gold: #b8920a;
 
   color-scheme: light;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--font-inter), sans-serif;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+}
+
+/* Smooth focus & border transitions across interactive form fields */
+@layer base {
+  input,
+  select,
+  textarea {
+    transition-property: border-color, background-color, box-shadow, color;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease);
+  }
+}
+
+/* Smooth crossfade across surfaces when switching between Dark and Light modes */
+html.ulv-theme-transitioning,
+html.ulv-theme-transitioning *,
+html.ulv-theme-transitioning *::before,
+html.ulv-theme-transitioning *::after {
+  transition-property: background-color, border-color, color, fill, stroke !important;
+  transition-duration: 220ms !important;
+  transition-timing-function: ease-out !important;
+}
+
+/* Lightweight Pointer-Tracking Interactive Card Spotlight */
+.ulv-card-spotlight {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+
+.ulv-card-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    300px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(74, 146, 120, 0.11),
+    transparent 65%
+  );
+  transition: opacity 180ms ease-out;
+}
+
+.ulv-card-spotlight:hover::after {
+  opacity: 1;
+}
+
+.ulv-card-spotlight:hover {
+  border-color: var(--accent-moss);
+}
+
+.ulv-card-spotlight:active {
+  transform: scale(0.992);
+}
+
+/* Pure GPU-Composited Keyframes (Transform & Opacity ONLY — 120fps, Zero Blur Snap) */
+@keyframes ulvRouteForward {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvRouteBack {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvRouteUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvStepForward {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvStepBack {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ulvTextChange {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvRevealDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvScaleConfirm {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ulvBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ulvSheetIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.965) translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvDrawerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ulvSkeletonSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.ulv-route-forward {
+  animation: ulvRouteForward var(--motion-route) var(--motion-ease) both;
+}
+
+.ulv-route-back {
+  animation: ulvRouteBack var(--motion-route) var(--motion-ease) both;
+}
+
+.ulv-route-up {
+  animation: ulvRouteUp var(--motion-base) var(--motion-ease) both;
+}
+
+.ulv-step-forward {
+  animation: ulvStepForward var(--motion-route) var(--motion-ease) both;
+}
+
+.ulv-step-back {
+  animation: ulvStepBack var(--motion-route) var(--motion-ease) both;
+}
+
+.ulv-fade-rise {
+  animation: ulvFadeRise var(--motion-base) var(--motion-ease) both;
+}
+
+.ulv-fade-in {
+  animation: ulvFadeIn var(--motion-base) ease-out both;
+}
+
+.ulv-text-change {
+  display: inline-block;
+  animation: ulvTextChange 180ms var(--motion-ease) both;
+}
+
+.ulv-reveal-down {
+  animation: ulvRevealDown 190ms var(--motion-ease) both;
+}
+
+.ulv-scale-confirm {
+  animation: ulvScaleConfirm var(--motion-base) var(--motion-ease) both;
+}
+
+.ulv-backdrop-in {
+  animation: ulvBackdropIn 160ms ease-out both;
+}
+
+.ulv-sheet-modal-in {
+  animation: ulvSheetIn var(--motion-route) var(--motion-ease) both;
+}
+
+@media (min-width: 768px) {
+  .ulv-sheet-modal-in {
+    animation: ulvModalIn var(--motion-base) var(--motion-ease) both;
+  }
+}
+
+.ulv-modal-in {
+  animation: ulvModalIn var(--motion-base) var(--motion-ease) both;
+}
+
+.ulv-drawer-in {
+  animation: ulvDrawerIn var(--motion-base) var(--motion-ease) both;
+}
+
+.ulv-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    rgba(149, 211, 187, 0.1) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: ulvSkeletonSweep 1.5s ease-in-out infinite;
+}
+
+/* Sliding tab/pill track indicator transition */
+.ulv-sliding-indicator {
+  transition:
+    transform 220ms var(--motion-ease),
+    width 220ms var(--motion-ease),
+    opacity 150ms ease-out;
+  will-change: transform, width;
 }
 
 /* Brand selection tint (matches ULVENIK COMING SOON) */
@@ -101,6 +418,9 @@ input::selection {
 
 /* Reduce Motion accessibility preference + in-app Reduce Motion toggle */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   *,
   *::before,
   *::after {
@@ -110,10 +430,25 @@ input::selection {
   }
 }
 
+html[data-reduce-motion="true"] {
+  scroll-behavior: auto !important;
+}
+
 html[data-reduce-motion="true"] *,
 html[data-reduce-motion="true"] *::before,
 html[data-reduce-motion="true"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+/* Auto-theme logo visibility & dark-to-light vector inversion */
+.theme-dark .dark-logo-only {
+  display: block;
+}
+.theme-light .light-logo-only {
+  display: block;
+}
+.theme-light .theme-auto-logo {
+  filter: invert(1);
 }

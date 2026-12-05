@@ -40,6 +40,7 @@ export function BrandLogo({
         width={width}
         height={height}
         priority={priority}
+        loading={priority ? undefined : "eager"}
         className={`object-contain ${
           tone === "dark"
             ? "invert"
@@ -88,6 +89,7 @@ export function BrandLogo({
           width={width}
           height={height}
           priority={priority}
+          loading={priority ? undefined : "eager"}
           className={`hidden dark-logo-only object-contain ${className}`}
         />
         <Image
@@ -96,6 +98,7 @@ export function BrandLogo({
           width={width}
           height={height}
           priority={priority}
+          loading={priority ? undefined : "eager"}
           className={`hidden light-logo-only object-contain ${className}`}
         />
       </>
@@ -110,6 +113,7 @@ export function BrandLogo({
       width={width}
       height={height}
       priority={priority}
+      loading={priority ? undefined : "eager"}
       className={`object-contain ${className}`}
     />
   );

@@ -38,7 +38,7 @@ export function SectionHeader({
           {title}
         </h2>
         {subtitle ? (
-          <p className="mt-2 max-w-[44rem] font-inter text-[13px] font-light leading-[1.65] text-[var(--text-secondary)] sm:text-[14px]">
+          <p className="mt-2 max-w-[54rem] font-inter text-[13px] font-light leading-[1.65] text-[var(--text-secondary)] sm:text-[14px]">
             {subtitle}
           </p>
         ) : null}
