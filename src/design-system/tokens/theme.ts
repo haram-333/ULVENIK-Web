@@ -8,13 +8,13 @@ export type TextDirection = "ltr" | "rtl";
  * and aligned with ULVENIK COMING SOON spacing rhythm (24px mobile / 48px tablet / 64px desktop).
  */
 export const ULVENIK_CONTAINERS = {
-  auth: "max-w-[480px]", // Log In, Create Account, Forgot Password, Change Email/Password
-  settings: "max-w-[700px]", // Edit Profile, Regional Selectors, Export Data, Delete Account, 2FA
-  units: "max-w-[800px]", // Measurement Units (controls + live preview)
-  billing: "max-w-[1000px]", // Billing History (master-detail 2-col)
-  editorial: "max-w-3xl", // Privacy Policy, Terms, About (matches ULVENIK COMING SOON app/privacy)
-  workspace: "max-w-[1360px]", // Main workspace canvas
-  admin: "max-w-[1480px]", // Wide operational admin tables
+  auth: "max-w-[640px]", // Log In, Create Account, Forgot Password, Change Email/Password
+  settings: "max-w-[920px]", // Edit Profile, Regional Selectors, Export Data, Delete Account, 2FA
+  units: "max-w-[1040px]", // Measurement Units (controls + live preview)
+  billing: "max-w-[1200px]", // Billing History (master-detail 2-col)
+  editorial: "max-w-[960px]", // Privacy Policy, Terms, About
+  workspace: "max-w-[1600px]", // Main workspace canvas
+  admin: "max-w-[1720px]", // Wide operational admin tables
 } as const;
 
 export const TEXT_SCALE_PX: Record<TextSizeScale, string> = {

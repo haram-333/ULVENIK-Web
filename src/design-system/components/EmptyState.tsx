@@ -23,7 +23,10 @@ export function EmptyState({
   className = "",
 }: EmptyStateProps) {
   return (
-    <Card className={`flex flex-col items-center justify-center text-center py-10 ${className}`}>
+    <Card
+      animate
+      className={`flex flex-col items-center justify-center px-6 py-12 text-center ${className}`}
+    >
       {icon ? (
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--accent-mint)]">
           <UlvenikIcon name={icon} size={22} />
@@ -32,7 +35,7 @@ export function EmptyState({
       <h3 className="font-barlow text-[20px] font-bold uppercase tracking-[0.04em] text-[var(--text-primary)]">
         {title}
       </h3>
-      <p className="mt-2 max-w-[420px] font-inter text-[13px] font-light leading-[1.65] text-[var(--text-secondary)]">
+      <p className="mt-2 max-w-[520px] font-inter text-[13px] font-light leading-[1.65] text-[var(--text-secondary)]">
         {description}
       </p>
       {action ? <div className="mt-5">{action}</div> : null}

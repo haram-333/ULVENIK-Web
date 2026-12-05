@@ -9,9 +9,19 @@ export interface ContainerProps {
   children: ReactNode;
 }
 
+const PADDING_BY_PRESET: Record<ContainerPreset, string> = {
+  auth: "px-5 sm:px-8",
+  settings: "px-5 sm:px-8 md:px-10",
+  units: "px-5 sm:px-8 md:px-10",
+  billing: "px-5 sm:px-8 md:px-10",
+  editorial: "px-5 sm:px-8 md:px-10",
+  workspace: "px-5 sm:px-8 md:px-10 lg:px-14",
+  admin: "px-5 sm:px-8 md:px-10 lg:px-14",
+};
+
 /**
- * Responsive page container honoring both PDF max-widths (480 / 700 / 800 / 1000 / full)
- * and ULVENIK COMING SOON padding breakpoints (24px <768px | 48px 768-1023px | 64px >=1024px).
+ * Responsive page container honoring exact PDF max-widths (480 / 700 / 800 / 1000 / full).
+ * Narrow auth/settings presets preserve full inner form width instead of over-padding at desktop.
  */
 export function Container({
   preset = "workspace",
@@ -20,7 +30,7 @@ export function Container({
 }: ContainerProps) {
   return (
     <div
-      className={`mx-auto w-full px-6 md:px-12 lg:px-16 ${ULVENIK_CONTAINERS[preset]} ${className}`}
+      className={`mx-auto w-full ${PADDING_BY_PRESET[preset]} ${ULVENIK_CONTAINERS[preset]} ${className}`}
     >
       {children}
     </div>

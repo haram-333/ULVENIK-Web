@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import {
@@ -20,6 +20,7 @@ import {
 } from "../tokens/theme";
 
 const STORAGE_KEY = "ulvenik.appearance.v1";
+const DIR_STORAGE_KEY = "ulvenik.dir.v1";
 
 interface ThemeContextValue {
   preferences: AppearancePreferences;
@@ -34,35 +35,111 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function resolveSystemDark(): boolean {
-  if (typeof window === "undefined") return true;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+const listeners = new Set<() => void>();
+let cachedRawPrefs: string | null | undefined;
+let cachedParsedPrefs: AppearancePreferences = DEFAULT_APPEARANCE;
+
+function emitChange(): void {
+  cachedRawPrefs = undefined;
+  listeners.forEach((fn) => fn());
+}
+
+function subscribeStorage(callback: () => void): () => void {
+  listeners.add(callback);
+  const onStorage = (ev: StorageEvent) => {
+    if (ev.key === STORAGE_KEY || ev.key === DIR_STORAGE_KEY || ev.key === null) {
+      cachedRawPrefs = undefined;
+      callback();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getAppearanceClientSnapshot(): AppearancePreferences {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === cachedRawPrefs) return cachedParsedPrefs;
+    cachedRawPrefs = raw;
+    if (!raw) {
+      cachedParsedPrefs = DEFAULT_APPEARANCE;
+      return cachedParsedPrefs;
+    }
+    cachedParsedPrefs = { ...DEFAULT_APPEARANCE, ...JSON.parse(raw) };
+    return cachedParsedPrefs;
+  } catch {
+    return DEFAULT_APPEARANCE;
+  }
+}
+
+const getAppearanceServerSnapshot = (): AppearancePreferences => DEFAULT_APPEARANCE;
+
+function getDirClientSnapshot(): TextDirection {
+  try {
+    return window.localStorage.getItem(DIR_STORAGE_KEY) === "rtl" ? "rtl" : "ltr";
+  } catch {
+    return "ltr";
+  }
+}
+
+const getDirServerSnapshot = (): TextDirection => "ltr";
+
+function subscribeSystemDark(callback: () => void): () => void {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+const getSystemDarkSnapshot = (): boolean =>
+  window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+const getSystemDarkServerSnapshot = (): boolean => true;
+
+let themeTransitionTimer: number | null = null;
+
+function triggerSmoothThemeFade(): void {
+  if (typeof window === "undefined") return;
+  const root = document.documentElement;
+  if (root.dataset.reduceMotion === "true") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.classList.add("ulv-theme-transitioning");
+  if (themeTransitionTimer !== null) {
+    window.clearTimeout(themeTransitionTimer);
+  }
+  themeTransitionTimer = window.setTimeout(() => {
+    root.classList.remove("ulv-theme-transitioning");
+    themeTransitionTimer = null;
+  }, 270);
+}
+
+function writePreferences(next: AppearancePreferences): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota or restricted private context errors
+  }
+  emitChange();
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [preferences, setPreferences] = useState<AppearancePreferences>(() => {
-    if (typeof window === "undefined") return DEFAULT_APPEARANCE;
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return { ...DEFAULT_APPEARANCE, ...JSON.parse(saved) };
-      }
-    } catch {
-      // Ignore storage read errors in restricted private contexts
-    }
-    return DEFAULT_APPEARANCE;
-  });
-
-  const [systemDark, setSystemDark] = useState<boolean>(true);
-  const [direction, setDirection] = useState<TextDirection>("ltr");
-
-  useEffect(() => {
-    setSystemDark(resolveSystemDark());
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const listener = (ev: MediaQueryListEvent) => setSystemDark(ev.matches);
-    mq.addEventListener("change", listener);
-    return () => mq.removeEventListener("change", listener);
-  }, []);
+  const preferences = useSyncExternalStore(
+    subscribeStorage,
+    getAppearanceClientSnapshot,
+    getAppearanceServerSnapshot,
+  );
+  const direction = useSyncExternalStore(
+    subscribeStorage,
+    getDirClientSnapshot,
+    getDirServerSnapshot,
+  );
+  const systemDark = useSyncExternalStore(
+    subscribeSystemDark,
+    getSystemDarkSnapshot,
+    getSystemDarkServerSnapshot,
+  );
 
   const resolvedTheme: ResolvedTheme =
     preferences.theme === "system"
@@ -79,36 +156,34 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.dataset.reduceMotion = String(preferences.reduceMotion);
     root.style.fontSize = TEXT_SCALE_PX[preferences.textSize];
     root.dir = direction;
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-    } catch {
-      // Ignore storage quota / privacy mode write errors
-    }
   }, [preferences, resolvedTheme, direction]);
 
-  const setTheme = useCallback(
-    (theme: ThemePreference) =>
-      setPreferences((prev) => ({ ...prev, theme })),
-    [],
-  );
+  const setTheme = useCallback((theme: ThemePreference) => {
+    triggerSmoothThemeFade();
+    writePreferences({ ...getAppearanceClientSnapshot(), theme });
+  }, []);
 
-  const setTextSize = useCallback(
-    (textSize: TextSizeScale) =>
-      setPreferences((prev) => ({ ...prev, textSize })),
-    [],
-  );
+  const setTextSize = useCallback((textSize: TextSizeScale) => {
+    writePreferences({ ...getAppearanceClientSnapshot(), textSize });
+  }, []);
 
-  const setReduceMotion = useCallback(
-    (reduceMotion: boolean) =>
-      setPreferences((prev) => ({ ...prev, reduceMotion })),
-    [],
-  );
+  const setReduceMotion = useCallback((reduceMotion: boolean) => {
+    writePreferences({ ...getAppearanceClientSnapshot(), reduceMotion });
+  }, []);
 
-  const resetAppearance = useCallback(
-    () => setPreferences(DEFAULT_APPEARANCE),
-    [],
-  );
+  const setDirection = useCallback((dir: TextDirection) => {
+    try {
+      window.localStorage.setItem(DIR_STORAGE_KEY, dir);
+    } catch {
+      // Ignore storage write errors
+    }
+    emitChange();
+  }, []);
+
+  const resetAppearance = useCallback(() => {
+    triggerSmoothThemeFade();
+    writePreferences(DEFAULT_APPEARANCE);
+  }, []);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -128,6 +203,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setTheme,
       setTextSize,
       setReduceMotion,
+      setDirection,
       resetAppearance,
     ],
   );
