@@ -217,8 +217,9 @@ export function TrainerProfileView() {
               <p className="font-inter text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--accent-mint)]">
                 Trainer Identity
               </p>
-              <h1 className="font-barlow text-[28px] font-extrabold uppercase leading-none sm:text-[34px]">
-                Trainer Profile
+              <h1 className="flex items-center gap-2.5 font-barlow text-[28px] font-extrabold uppercase leading-none sm:text-[34px]">
+                <UlvenikIcon action="trainer.profile" size={24} className="text-[var(--accent-mint)]" />
+                <span>Trainer Profile</span>
               </h1>
             </div>
           </div>

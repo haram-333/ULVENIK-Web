@@ -37,6 +37,16 @@ const ICON_GEOMETRIES: Record<UlvenikIconName, IconGeometry> = {
       </>
     ),
   },
+  clients: {
+    render: () => (
+      <>
+        <circle cx="9" cy="8" r="3.5" fill="none" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" fill="none" />
+        <circle cx="17" cy="9" r="2.5" fill="none" />
+        <path d="M16.5 14.2a5 5 0 0 1 5 5.8" fill="none" />
+      </>
+    ),
+  },
   completed: {
     render: () => (
       <>
@@ -309,6 +319,27 @@ const ICON_GEOMETRIES: Record<UlvenikIconName, IconGeometry> = {
         <circle cx="19" cy="5" r="2.5" />
         <line x1="6.8" y1="16.2" x2="10.2" y2="12.8" />
         <line x1="13.8" y1="9.2" x2="17.2" y2="6.8" />
+      </>
+    ),
+  },
+  trainer_notes: {
+    render: () => (
+      <>
+        <path
+          d="M6 3.5h8.5L19.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z"
+          fill="none"
+        />
+        <path d="M14.5 3.5V8.5h5" fill="none" />
+        <path d="M8 12h8M8 15.5h5" fill="none" />
+      </>
+    ),
+  },
+  trainer_profile: {
+    render: () => (
+      <>
+        <circle cx="9.5" cy="7.5" r="3.5" fill="none" />
+        <path d="M3 20a6.5 6.5 0 0 1 13 0" fill="none" />
+        <path d="m16.5 11.5 2 2 3.5-4" fill="none" />
       </>
     ),
   },

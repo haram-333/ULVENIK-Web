@@ -222,6 +222,13 @@ export function HelpCentreView() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [expandedId, setExpandedId] = useState<string | null>(HELP_ARTICLES[0].id);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+
+  const toggleSavedArticle = (id: string) => {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
 
   const publishedAdminArticles = useLiveQuery(
     () =>
@@ -271,6 +278,11 @@ export function HelpCentreView() {
     });
   }, [allArticles, search, category]);
 
+  const savedArticles = useMemo(
+    () => allArticles.filter((a) => savedIds.includes(a.id)),
+    [allArticles, savedIds],
+  );
+
   return (
     <Container preset="settings" className="space-y-6 pb-12">
       <SupportHeader eyebrow={dict.helpSupportTitle} title="Help Centre" />
@@ -302,6 +314,53 @@ export function HelpCentreView() {
           ))}
         </div>
       </div>
+
+      <section className="space-y-3">
+        <h2 className="px-1 font-barlow text-[15px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+          Saved Articles
+        </h2>
+        {savedArticles.length === 0 ? (
+          <Card padding="md" className="text-center">
+            <p className="font-barlow text-[18px] font-bold uppercase tracking-[0.03em]">
+              No Saved Articles Yet
+            </p>
+            <p className="mt-1 font-inter text-[13px] text-[var(--text-muted)]">
+              Save guides you want to revisit quickly here.
+            </p>
+          </Card>
+        ) : (
+          <div className="space-y-2">
+            {savedArticles.map((art) => (
+              <Card
+                key={`saved-${art.id}`}
+                padding="md"
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => setExpandedId(art.id)}
+                  className="min-w-0 flex-1 text-start"
+                >
+                  <p className="font-inter text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent-mint)]">
+                    {art.category}
+                  </p>
+                  <p className="font-barlow text-[17px] font-bold uppercase tracking-[0.02em]">
+                    {art.title}
+                  </p>
+                </button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="min-h-[34px] px-3 py-1 text-[12px]"
+                  onClick={() => toggleSavedArticle(art.id)}
+                >
+                  Remove
+                </Button>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -360,7 +419,15 @@ export function HelpCentreView() {
                             ? "Thanks for your feedback."
                             : "Feedback noted — reach out if you need direct help."}
                       </span>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          className="min-h-[36px] px-3.5 py-1 text-[12px]"
+                          variant={savedIds.includes(art.id) ? "primary" : "secondary"}
+                          onClick={() => toggleSavedArticle(art.id)}
+                        >
+                          {savedIds.includes(art.id) ? "Saved" : "Save Article"}
+                        </Button>
                         <Button
                           type="button"
                           className="min-h-[36px] px-3.5 py-1 text-[12px]"
@@ -422,7 +489,7 @@ export function ContactSupportView() {
   const accountCtx = useActiveAccountContext();
   const { dict, languageCode } = useUlvenikTranslations();
 
-  const [category, setCategory] = useState("Account & Sign-in");
+  const [category, setCategory] = useState("General Enquiry");
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [replyEmailDraft, setReplyEmailDraft] = useState<string | null>(null);
@@ -517,11 +584,17 @@ export function ContactSupportView() {
               onChange={(e) => setCategory(e.target.value)}
               className="min-h-[44px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 font-inter text-[14px] text-[var(--text-primary)]"
             >
-              <option>Account &amp; Sign-in</option>
-              <option>Sync &amp; Offline Storage</option>
-              <option>Sport Pack &amp; Competitions</option>
-              <option>Trainer Pack &amp; Reports</option>
-              <option>Billing &amp; Subscription</option>
+              <option>General Enquiry</option>
+              <option>Account &amp; Sign-In</option>
+              <option>Membership &amp; Billing</option>
+              <option>Backup, Sync &amp; Offline Access</option>
+              <option>Training &amp; Strength and Conditioning</option>
+              <option>Health Records &amp; Reminders</option>
+              <option>Calendar &amp; Notifications</option>
+              <option>Media &amp; Documents</option>
+              <option>Sport Pack</option>
+              <option>Trainer Pack</option>
+              <option>Privacy, Security &amp; Data Export</option>
               <option>Other</option>
             </select>
           </div>
@@ -1153,11 +1226,13 @@ export function WhatsNewView() {
               </p>
             </div>
             <span className="font-inter text-[12px] text-[var(--accent-mint)]">
-              {formatRegionalDate(
-                rel.releaseDateIso,
-                accountCtx.account?.regional.dateFormat ?? "DD/MM/YYYY",
-                accountCtx.account?.regional.timeZoneIana || "UTC",
-              )}
+              {/^\d{4}$/.test(rel.releaseDateIso)
+                ? rel.releaseDateIso
+                : formatRegionalDate(
+                    rel.releaseDateIso,
+                    accountCtx.account?.regional.dateFormat ?? "DD/MM/YYYY",
+                    accountCtx.account?.regional.timeZoneIana || "UTC",
+                  )}
             </span>
           </div>
 
@@ -1235,7 +1310,7 @@ export function OpenSourceLicencesView() {
         aria-label="Search open source packages"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search package name or licence..."
+        placeholder="Search libraries..."
         className="min-h-[44px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-4 font-inter text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-mint)] focus:outline-none"
       />
 

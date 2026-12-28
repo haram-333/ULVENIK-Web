@@ -1,6 +1,9 @@
 "use client";
 
+import type { Route } from "next";
+import Link from "next/link";
 import { useState } from "react";
+import { APP_ROUTES } from "@/core/config/routes";
 import type {
   DogRecord,
   GoalRecord,
@@ -23,6 +26,7 @@ import { EmptyState } from "@/design-system/components/EmptyState";
 import { ResponsiveModalOrSheet } from "@/design-system/components/ResponsiveModalOrSheet";
 import { UlvenikIcon } from "@/design-system/icons/UlvenikIcon";
 import type { UlvenikIconName } from "@/design-system/icons/types";
+import { DogPhoto } from "@/features/dogs/DogPhoto";
 
 interface WidgetCatalogMeta {
   readonly type: HomeWidgetType;
@@ -253,26 +257,42 @@ export function HomeWidgetsDisplay({
               ),
               "newest",
             )[0];
+            const weightHref = (
+              latest
+                ? `/dogs/${latest.dogId}/health/records?category=weight`
+                : !isAllDogs && widget.scopedDogId
+                  ? `/dogs/${widget.scopedDogId}/health/records?category=weight`
+                  : dogs[0]
+                    ? `/dogs/${dogs[0].id}/health/records?category=weight`
+                    : APP_ROUTES.dogs
+            ) as Route;
 
             return (
-              <Card key={widget.id} className="space-y-2">
-                <h3 className="font-barlow text-[18px] font-bold uppercase">
-                  Latest Weight
-                </h3>
-                {latest && typeof latest.numericValue === "number" ? (
-                  <p className="font-barlow text-[24px] font-extrabold text-[var(--text-primary)]">
-                    {formatWeightDisplay(
-                      latest.numericValue,
-                      (latest.unit as "kg" | "lb") || "kg",
-                      "kg",
-                    )}
-                  </p>
-                ) : (
-                  <p className="font-inter text-[13px] text-[var(--text-muted)]">
-                    No weight records yet
-                  </p>
-                )}
-              </Card>
+              <Link key={widget.id} href={weightHref} className="block">
+                <Card interactive className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-barlow text-[18px] font-bold uppercase">
+                      Latest Weight
+                    </h3>
+                    <span className="font-inter text-[11px] text-[var(--accent-mint)]">
+                      View History →
+                    </span>
+                  </div>
+                  {latest && typeof latest.numericValue === "number" ? (
+                    <p className="font-barlow text-[24px] font-extrabold text-[var(--text-primary)]">
+                      {formatWeightDisplay(
+                        latest.numericValue,
+                        (latest.unit as "kg" | "lb") || "kg",
+                        "kg",
+                      )}
+                    </p>
+                  ) : (
+                    <p className="font-inter text-[13px] text-[var(--text-muted)]">
+                      No weight records yet · Tap to record
+                    </p>
+                  )}
+                </Card>
+              </Link>
             );
           }
 
@@ -283,15 +303,26 @@ export function HomeWidgetsDisplay({
                 r.actionStatus === "pending" &&
                 (isAllDogs || r.dogId === widget.scopedDogId),
             ).length;
+            const remDogId = !isAllDogs ? widget.scopedDogId : dogs[0]?.id;
+            const remHref = (
+              remDogId ? `/dogs/${remDogId}/health/reminders` : APP_ROUTES.dogs
+            ) as Route;
             return (
-              <Card key={widget.id} className="space-y-2">
-                <h3 className="font-barlow text-[18px] font-bold uppercase">
-                  Upcoming Health Reminders
-                </h3>
-                <p className="font-inter text-[13px] text-[var(--text-secondary)]">
-                  {count === 0 ? "No pending reminders" : `${count} pending reminder(s)`}
-                </p>
-              </Card>
+              <Link key={widget.id} href={remHref} className="block">
+                <Card interactive className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-barlow text-[18px] font-bold uppercase">
+                      Upcoming Health Reminders
+                    </h3>
+                    <span className="font-inter text-[11px] text-[var(--accent-mint)]">
+                      Open →
+                    </span>
+                  </div>
+                  <p className="font-inter text-[13px] text-[var(--text-secondary)]">
+                    {count === 0 ? "No pending reminders" : `${count} pending reminder(s)`}
+                  </p>
+                </Card>
+              </Link>
             );
           }
 
@@ -304,35 +335,96 @@ export function HomeWidgetsDisplay({
                 (isAllDogs || g.dogId === widget.scopedDogId),
             ).length;
             return (
-              <Card key={widget.id} className="space-y-2">
-                <h3 className="font-barlow text-[18px] font-bold uppercase">
-                  Active Goals
-                </h3>
-                <p className="font-inter text-[13px] text-[var(--text-secondary)]">
-                  {count === 0 ? "No active goals" : `${count} active goal(s)`}
-                </p>
-              </Card>
+              <Link key={widget.id} href={APP_ROUTES.goals as Route} className="block">
+                <Card interactive className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-barlow text-[18px] font-bold uppercase">
+                      Active Goals
+                    </h3>
+                    <span className="font-inter text-[11px] text-[var(--accent-mint)]">
+                      View Goals →
+                    </span>
+                  </div>
+                  <p className="font-inter text-[13px] text-[var(--text-secondary)]">
+                    {count === 0 ? "No active goals · Tap to add" : `${count} active goal(s)`}
+                  </p>
+                </Card>
+              </Link>
             );
           }
 
           const targetKind = widget.widgetType === "recent_photos" ? "photo" : "video";
-          const mediaCount = mediaItems.filter(
-            (m) =>
-              !m.isDeleted &&
-              m.kind === targetKind &&
-              (isAllDogs || m.dogId === widget.scopedDogId),
-          ).length;
+          const scopedMedia = mediaItems
+            .filter(
+              (m) =>
+                !m.isDeleted &&
+                m.kind === targetKind &&
+                (isAllDogs || m.dogId === widget.scopedDogId),
+            )
+            .sort((a, b) => b.originalDate.localeCompare(a.originalDate));
+          const mediaDogId =
+            scopedMedia[0]?.dogId ?? (!isAllDogs ? widget.scopedDogId : dogs[0]?.id);
+          const mediaLibraryHref = (
+            mediaDogId ? `/dogs/${mediaDogId}?tab=media` : APP_ROUTES.dogs
+          ) as Route;
 
           return (
-            <Card key={widget.id} className="space-y-2">
-              <h3 className="font-barlow text-[18px] font-bold uppercase">
-                {meta?.label ?? widget.widgetType}
-              </h3>
-              <p className="font-inter text-[13px] text-[var(--text-secondary)]">
-                {mediaCount === 0
-                  ? `No ${targetKind}s yet`
-                  : `${mediaCount} ${targetKind}(s)`}
-              </p>
+            <Card key={widget.id} className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-barlow text-[18px] font-bold uppercase">
+                  {meta?.label ?? widget.widgetType}
+                </h3>
+                <Link
+                  href={mediaLibraryHref}
+                  className="font-inter text-[11px] text-[var(--accent-mint)] hover:underline"
+                >
+                  Open Media →
+                </Link>
+              </div>
+              {scopedMedia.length === 0 ? (
+                <Link
+                  href={mediaLibraryHref}
+                  className="block font-inter text-[13px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  No {targetKind}s yet · Tap to upload
+                </Link>
+              ) : targetKind === "photo" ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {scopedMedia.slice(0, 3).map((item) => (
+                    <Link
+                      key={item.id}
+                      href={`/dogs/${item.dogId}/media/${item.id}` as Route}
+                      className="block overflow-hidden rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--accent-mint)]"
+                    >
+                      <DogPhoto
+                        mediaId={item.id}
+                        alt={item.title || item.fileName}
+                        className="aspect-square w-full"
+                        iconSize={20}
+                      />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  {scopedMedia.slice(0, 3).map((item) => (
+                    <Link
+                      key={item.id}
+                      href={`/dogs/${item.dogId}/media/${item.id}` as Route}
+                      className="flex aspect-square flex-col items-center justify-center gap-1 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2 text-center hover:border-[var(--accent-mint)]"
+                    >
+                      <UlvenikIcon
+                        action="action.play"
+                        size={20}
+                        className="text-[var(--accent-mint)]"
+                      />
+                      <span className="line-clamp-1 w-full font-inter text-[10px] text-[var(--text-secondary)]">
+                        {item.title || item.fileName}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </Card>
           );
         })}

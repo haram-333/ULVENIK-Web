@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { markCurrentEmailVerified } from "@/core/auth/local-auth-service";
+import {
+  refreshVerificationBackend,
+  resendVerificationBackend,
+} from "@/core/auth/local-auth-service";
 import { APP_ROUTES } from "@/core/config/routes";
 import { readLocalSession } from "@/core/domain/auth";
 import { Button } from "@/design-system/components/Button";
@@ -26,7 +29,14 @@ export default function VerifyEmailPage() {
   }, [cooldownSec]);
 
   const handleCheckVerification = async () => {
-    await markCurrentEmailVerified();
+    const res = await refreshVerificationBackend();
+    if (!res.verified) {
+      setStatusMessage(
+        res.error ??
+          "Your email is not verified yet. Please click the verification link in your inbox first.",
+      );
+      return;
+    }
     setVerified(true);
     setStatusMessage("Email verified. Continuing to your workspace…");
     window.setTimeout(() => {
@@ -34,12 +44,11 @@ export default function VerifyEmailPage() {
     }, 350);
   };
 
-  const handleResend = () => {
+  const handleResend = async () => {
     if (cooldownSec > 0) return;
     setCooldownSec(60);
-    setStatusMessage(
-      "If connected to a live mail server, a fresh verification email has been requested.",
-    );
+    const res = await resendVerificationBackend();
+    setStatusMessage(res.message);
   };
 
   return (

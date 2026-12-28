@@ -265,9 +265,10 @@ export function SessionDetailsView({ sessionId }: { sessionId: string }) {
   const resolvedEquipment = session.equipmentIds
     .map((id) => equipment.find((e) => e.id === id))
     .filter((e): e is NonNullable<typeof e> => Boolean(e));
-  const attachedMedia = session.mediaIds
-    .map((id) => mediaItems.find((m) => m.id === id))
-    .filter((m): m is MediaItemRecord => Boolean(m));
+  const attachedMedia = mediaItems.filter(
+    (m) =>
+      session.mediaIds.includes(m.id) || m.linkedSessionIds.includes(session.id),
+  );
 
   const runPdfExport = async () => {
     setPdfModalOpen(true);

@@ -152,7 +152,7 @@ export function MoreHubView() {
         ? "Clients, client dogs, homework and reports"
         : "Unlock client workspace and reports",
       href: trainerEnabled ? APP_ROUTES.trainer : APP_ROUTES.subscription,
-      actionIcon: "nav.dogs",
+      actionIcon: "trainer.clients",
       badge: trainerEnabled ? "Active" : undefined,
     },
   ];

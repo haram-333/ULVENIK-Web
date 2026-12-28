@@ -1,4 +1,5 @@
 import type { Table } from "dexie";
+import { isBackendAuthenticated, ulvenikApi } from "@/core/api/ulvenik-api";
 import { getUlvenikDb } from "@/core/db/dexie-db";
 import type {
   BaseEntityRecord,
@@ -118,4 +119,55 @@ export async function loadFormDraft(formKey: string): Promise<FormDraftRecord | 
 export async function clearFormDraft(formKey: string): Promise<void> {
   const db = getUlvenikDb();
   await db.formDrafts.delete(formKey);
+}
+
+/**
+ * Pushes pending IndexedDB outbox mutations to `/sync/push` and pulls latest server state
+ * whenever the user is authenticated with the live Render backend.
+ */
+export async function syncWithBackend(): Promise<{
+  pushed: number;
+  ok: boolean;
+  error?: string;
+}> {
+  if (!isBackendAuthenticated()) {
+    return { pushed: 0, ok: false, error: "Not signed in to cloud sync." };
+  }
+  const db = getUlvenikDb();
+  const pending = await db.syncOutbox
+    .where("syncStatus")
+    .anyOf("waiting_to_sync", "retry_pending")
+    .toArray();
+
+  try {
+    let pushed = 0;
+    if (pending.length > 0) {
+      const operations = pending.map((op) => ({
+        operationId: op.operationId,
+        entityType: op.recordType,
+        recordId: op.recordId,
+        actionType: op.actionType.toUpperCase(),
+        baseVersion: op.recordVersion,
+        payload: op.payloadJson
+          ? (JSON.parse(op.payloadJson) as Record<string, unknown>)
+          : {},
+      }));
+      await ulvenikApi.syncPush(operations);
+      pushed = pending.length;
+      for (const op of pending) {
+        await db.syncOutbox.delete(op.operationId);
+      }
+    }
+    await ulvenikApi.syncPull();
+    return { pushed, ok: true };
+  } catch (err) {
+    for (const op of pending) {
+      await db.syncOutbox.put(buildRetryOutboxState(op));
+    }
+    return {
+      pushed: 0,
+      ok: false,
+      error: err instanceof Error ? err.message : "Cloud sync failed.",
+    };
+  }
 }

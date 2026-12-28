@@ -351,6 +351,13 @@ export function CompetitionsListView({
                 >
                   <p className="font-inter text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-mint)]">
                     {sportName}
+                    {comp.statusOverride === "cancelled"
+                      ? " · Cancelled"
+                      : comp.statusOverride === "withdrawn"
+                        ? " · Withdrawn"
+                        : comp.statusOverride === "completed"
+                          ? " · Completed"
+                          : ""}
                   </p>
                   <p className="truncate font-barlow text-[20px] font-bold uppercase tracking-[0.03em]">
                     {comp.title}
@@ -457,9 +464,10 @@ export function CompetitionDetailsView({
 
   const { dog, comp, sport, mediaItems, nowIso } = bundle;
   const phase = resolveCompetitionPhase(comp, new Date(nowIso));
-  const attached = comp.mediaIds
-    .map((id) => mediaItems.find((m) => m.id === id))
-    .filter((m): m is MediaItemRecord => Boolean(m));
+  const attached = mediaItems.filter(
+    (m) =>
+      comp.mediaIds.includes(m.id) || m.linkedCompetitionIds.includes(comp.id),
+  );
 
   return (
     <Container preset="settings" className="space-y-6 pb-12">
@@ -473,11 +481,15 @@ export function CompetitionDetailsView({
         </Link>
 
         <span className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 py-1 font-inter text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-mint)]">
-          {phase === "upcoming"
-            ? "Upcoming"
-            : phase === "archived"
-              ? "Archived"
-              : "Completed / History"}
+          {phase === "archived"
+            ? "Archived"
+            : comp.statusOverride === "cancelled"
+              ? "Cancelled"
+              : comp.statusOverride === "withdrawn"
+                ? "Withdrawn"
+                : phase === "upcoming"
+                  ? "Upcoming"
+                  : "Completed"}
         </span>
 
         <button

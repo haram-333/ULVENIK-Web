@@ -359,8 +359,9 @@ export function ClientProfileView({ clientId }: { readonly clientId: string }) {
 
             <Link href={`/trainer/clients/${client.id}/notes` as Route} className="block">
               <Card interactive className="h-full space-y-1">
-                <p className="font-barlow text-[18px] font-bold uppercase tracking-[0.03em]">
-                  Private Trainer Notes ({notes.length})
+                <p className="flex items-center gap-2 font-barlow text-[18px] font-bold uppercase tracking-[0.03em]">
+                  <UlvenikIcon action="trainer.notes" size={18} className="text-[var(--accent-mint)]" />
+                  <span>Private Trainer Notes ({notes.length})</span>
                 </p>
                 <p className="font-inter text-[12px] text-[var(--text-muted)]">
                   Locked strictly trainer-private; excluded from sharing &amp; exports.

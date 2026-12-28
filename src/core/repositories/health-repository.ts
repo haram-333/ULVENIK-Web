@@ -194,6 +194,79 @@ export async function logMedicationDose(
   );
 }
 
+export async function updateMedicationDoseLog(
+  ctx: WriteMetadataContext,
+  healthRecordId: string,
+  doseLogId: string,
+  patch: {
+    readonly status?: "given" | "skipped";
+    readonly loggedAtIso?: string;
+    readonly notes?: string | null;
+  },
+): Promise<void> {
+  const db = getUlvenikDb();
+  const existing = await db.healthRecords.get(healthRecordId);
+  if (!existing || existing.isDeleted) return;
+
+  const currentLogs = existing.details?.doseLogs ?? [];
+  const nextLogs = currentLogs
+    .map((entry) =>
+      entry.id === doseLogId
+        ? {
+            ...entry,
+            status: patch.status ?? entry.status,
+            loggedAtIso: patch.loggedAtIso ?? entry.loggedAtIso,
+            notes: patch.notes !== undefined ? patch.notes?.trim() || null : entry.notes,
+          }
+        : entry,
+    )
+    .sort((a, b) => b.loggedAtIso.localeCompare(a.loggedAtIso));
+
+  await commitLocalEntityMutation(
+    db.healthRecords,
+    "health_record",
+    {
+      ...existing,
+      details: {
+        ...existing.details,
+        doseLogs: nextLogs,
+      },
+      lastModifiedByDeviceId: ctx.deviceId,
+    },
+    "update",
+    2,
+  );
+}
+
+export async function deleteMedicationDoseLog(
+  ctx: WriteMetadataContext,
+  healthRecordId: string,
+  doseLogId: string,
+): Promise<void> {
+  const db = getUlvenikDb();
+  const existing = await db.healthRecords.get(healthRecordId);
+  if (!existing || existing.isDeleted) return;
+
+  const nextLogs = (existing.details?.doseLogs ?? []).filter(
+    (entry) => entry.id !== doseLogId,
+  );
+
+  await commitLocalEntityMutation(
+    db.healthRecords,
+    "health_record",
+    {
+      ...existing,
+      details: {
+        ...existing.details,
+        doseLogs: nextLogs,
+      },
+      lastModifiedByDeviceId: ctx.deviceId,
+    },
+    "update",
+    2,
+  );
+}
+
 /**
  * Marks a Medication or Supplement course completed/discontinued and stops any pending
  * linked future reminders cleanly (`Health Frontend Review v6 pp. 12, 19`).
@@ -302,7 +375,7 @@ export interface UpsertHealthReminderInput {
   readonly id?: string;
   readonly dogId: string;
   readonly title: string;
-  readonly category: HealthCategory | "custom";
+  readonly category: HealthCategory | "titre_test" | "custom";
   readonly linkedHealthRecordId?: string | null;
   readonly dueAtIso: string;
   readonly repeatRule?: ReminderRepeatRule;

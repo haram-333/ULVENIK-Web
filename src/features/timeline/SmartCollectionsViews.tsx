@@ -369,8 +369,10 @@ export function CreateSmartCollectionView() {
   const sp = useSearchParams();
   const router = useRouter();
   const accountCtx = useActiveAccountContext();
+  const sportEnabled = hasSportPack(accountCtx.entitlements);
   const initialDogId = sp.get("dogId");
 
+  const [selectedDogId, setSelectedDogId] = useState<string | null>(initialDogId);
   const [name, setName] = useState("");
   const [recordType, setRecordType] = useState<SmartCollectionRecordType>("all");
   const [requireMedia, setRequireMedia] = useState(false);
@@ -402,7 +404,7 @@ export function CreateSmartCollectionView() {
   }, []);
 
   const dogs = snapshot?.dogs ?? [];
-  const activeDog = dogs.find((d) => d.id === initialDogId) ?? dogs[0] ?? null;
+  const activeDog = dogs.find((d) => d.id === selectedDogId) ?? dogs[0] ?? null;
   const supportsDuration = recordType === "training" || recordType === "sc";
 
   const previewCount = useMemo(() => {
@@ -415,6 +417,7 @@ export function CreateSmartCollectionView() {
       competitions: snapshot.competitions,
       annotations: snapshot.annotations,
       mediaItems: snapshot.mediaItems,
+      sportPackEnabled: sportEnabled,
       includeTimelineArchived: false,
     });
     const fakeRule: SmartCollectionRecord = {
@@ -440,6 +443,7 @@ export function CreateSmartCollectionView() {
   }, [
     snapshot,
     activeDog,
+    sportEnabled,
     accountCtx.ownerUserId,
     name,
     recordType,
@@ -496,6 +500,29 @@ export function CreateSmartCollectionView() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Card className="space-y-4">
+          {dogs.length > 0 ? (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="collection-dog-input"
+                className="block font-inter text-[13px] font-medium text-[var(--text-secondary)]"
+              >
+                Dog Scope
+              </label>
+              <select
+                id="collection-dog-input"
+                value={activeDog?.id ?? ""}
+                onChange={(e) => setSelectedDogId(e.target.value)}
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 text-[14px]"
+              >
+                {dogs.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+
           <div className="space-y-1.5">
             <label
               htmlFor="collection-name-input"
@@ -658,9 +685,10 @@ export function SmartCollectionDetailsView({
       competitions: snapshot.competitions,
       annotations: snapshot.annotations,
       mediaItems: snapshot.mediaItems,
+      sportPackEnabled: hasSportPack(accountCtx.entitlements),
       includeTimelineArchived: false,
     });
-  }, [snapshot]);
+  }, [snapshot, accountCtx.entitlements]);
 
   const matching = useMemo(() => {
     if (!snapshot || !activeDog) return [];

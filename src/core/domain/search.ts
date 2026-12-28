@@ -124,15 +124,17 @@ export function searchAllWorkspaceRecords(
     if (dogFilter !== "all" && e.dogId !== dogFilter) continue;
 
     const mappedKind: GlobalSearchResultKind =
-      e.sourceType === "session"
-        ? "session"
-        : e.sourceType === "health"
-          ? "health"
-          : e.sourceType === "goal"
-            ? "goal"
-            : e.sourceType === "milestone"
-              ? "milestone"
-              : "competition";
+      e.categoryKey === "competition"
+        ? "competition"
+        : e.sourceType === "session"
+          ? "session"
+          : e.sourceType === "health"
+            ? "health"
+            : e.sourceType === "goal"
+              ? "goal"
+              : e.sourceType === "milestone"
+                ? "milestone"
+                : "competition";
 
     if (catFilter === "all" || catFilter === mappedKind) {
       const match = scoreField(
@@ -158,14 +160,14 @@ export function searchAllWorkspaceRecords(
           kind: mappedKind,
           groupLabel:
             mappedKind === "session"
-              ? "Sessions"
+              ? "Training"
               : mappedKind === "health"
                 ? "Health Records"
                 : mappedKind === "goal"
                   ? "Goals"
                   : mappedKind === "milestone"
                     ? "Milestones"
-                    : "Competitions",
+                    : "Sport",
           categoryLabel: e.categoryLabel,
           title: e.title,
           dogName: e.dogName,
@@ -187,20 +189,19 @@ export function searchAllWorkspaceRecords(
 
     if (
       (catFilter === "all" || catFilter === "location") &&
-      e.locationLabel &&
-      e.latitude !== null &&
-      e.longitude !== null
+      e.locationLabel
     ) {
       const locKey = `${e.locationLabel.toLowerCase()}@${e.dogId}`;
       if (!seenLocations.has(locKey)) {
         const locMatch = scoreField(q, e.locationLabel, [], e.dogName);
         if (locMatch) {
           seenLocations.add(locKey);
+          const hasCoords = e.latitude !== null && e.longitude !== null;
           results.push({
             id: `location:${locKey}`,
             kind: "location",
             groupLabel: "Locations",
-            categoryLabel: "Mapped Location",
+            categoryLabel: hasCoords ? "Mapped Location" : "Location / Venue",
             title: e.locationLabel,
             dogName: e.dogName,
             dateDisplay: formatRegionalDate(
@@ -209,7 +210,9 @@ export function searchAllWorkspaceRecords(
               input.timeZoneIana,
             ),
             matchedReason: locMatch.matchedReason,
-            href: `/timeline/map?dogId=${encodeURIComponent(e.dogId)}`,
+            href: hasCoords
+              ? `/timeline/map?dogId=${encodeURIComponent(e.dogId)}`
+              : e.routeHref,
             iconAction: "module.journey",
             score: locMatch.score - 5,
             sortDate: e.originalDate,

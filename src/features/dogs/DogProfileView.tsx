@@ -59,7 +59,8 @@ export function DogProfileView({ dogId }: { dogId: string }) {
     initialUrlTab &&
       ["overview", "training", "sc", "sport", "health", "media"].includes(
         initialUrlTab,
-      )
+      ) &&
+      (initialUrlTab !== "sport" || sportEnabled)
       ? initialUrlTab
       : "overview",
   );

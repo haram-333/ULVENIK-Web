@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { getUlvenikDb } from "@/core/db/dexie-db";
 import type { AccountRecord } from "@/core/db/schema";
@@ -65,11 +66,21 @@ export async function getActiveUserContext(): Promise<ActiveUserContext> {
   };
 }
 
+const subscribeHydration = () => () => {};
+const getClientHydrated = () => true;
+const getServerHydrated = () => false;
+
 export function useActiveAccountContext(): ActiveUserContext {
-  const session = typeof window !== "undefined" ? readLocalSession() : null;
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    getClientHydrated,
+    getServerHydrated,
+  );
+  const session = hydrated ? readLocalSession() : null;
   const sessionAccountId = session?.accountId ?? null;
 
   const account = useLiveQuery(async () => {
+    if (!hydrated) return null;
     const db = getUlvenikDb();
     if (sessionAccountId) {
       const found = await db.accounts.get(sessionAccountId);
@@ -77,7 +88,7 @@ export function useActiveAccountContext(): ActiveUserContext {
     }
     const first = await db.accounts.filter((a) => !a.isDeleted).first();
     return first ?? null;
-  }, [sessionAccountId]);
+  }, [hydrated, sessionAccountId]);
 
   const displayName = account?.displayName ?? session?.displayName ?? "";
   const { firstName, initials } = extractFirstNameAndInitials(displayName);

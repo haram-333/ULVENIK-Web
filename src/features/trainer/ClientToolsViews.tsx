@@ -138,8 +138,9 @@ export function ClientPrivateNotesView({ clientId }: { readonly clientId: string
               <p className="font-inter text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--accent-mint)]">
                 {bundle?.client?.clientName ?? "Client"}
               </p>
-              <h1 className="font-barlow text-[26px] font-extrabold uppercase leading-none sm:text-[32px]">
-                Private Trainer Notes
+              <h1 className="flex items-center gap-2.5 font-barlow text-[26px] font-extrabold uppercase leading-none sm:text-[32px]">
+                <UlvenikIcon action="trainer.notes" size={22} className="text-[var(--accent-mint)]" />
+                <span>Private Trainer Notes</span>
               </h1>
             </div>
           </div>

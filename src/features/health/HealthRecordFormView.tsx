@@ -614,7 +614,7 @@ export function HealthRecordFormView({
             /* Body Condition Score 1-9 + Visual Guide (`v6 p. 11`) */
             <div className="space-y-3">
               <label className="block font-inter text-[13px] font-medium text-[var(--text-secondary)]">
-                Select Body Condition Score (1–9 · 4–5 Ideal)
+                Select Body Condition Score (1–9 · Under Ideal 1–3, Ideal 4–5, Over Ideal 6–9)
               </label>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-9">
                 {BCS_SCORE_GUIDE.map((item) => {

@@ -489,7 +489,7 @@ export type NotificationTimingOption = "at_time" | "1_hour_before" | "1_day_befo
 export interface HealthReminderRecord extends BaseEntityRecord {
   readonly dogId: string;
   readonly title: string;
-  readonly category: HealthCategory | "custom";
+  readonly category: HealthCategory | "titre_test" | "custom";
   readonly linkedHealthRecordId?: string | null;
   readonly dueAtIso: string;
   readonly repeatRule: ReminderRepeatRule;
@@ -607,7 +607,7 @@ export interface CompetitionRecord extends BaseEntityRecord {
   readonly judgeName?: string | null;
   readonly overallResult?: string | null;
   readonly placement?: string | null;
-  readonly statusOverride?: "upcoming" | "in_progress" | "completed" | "cancelled" | null;
+  readonly statusOverride?: "upcoming" | "in_progress" | "completed" | "cancelled" | "withdrawn" | null;
   readonly notes?: string | null;
   readonly customScores: readonly CompetitionScoreField[];
   readonly mediaIds: readonly string[];

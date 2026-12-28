@@ -420,6 +420,15 @@ export function CompetitionFormView({
       new Date().toISOString().slice(0, 10),
   );
   const [startTime, setStartTime] = useState(existingCompetition?.startTime ?? "");
+  const [statusOverride, setStatusOverride] = useState<
+    "upcoming" | "completed" | "cancelled" | "withdrawn"
+  >(
+    existingCompetition?.statusOverride === "completed" ||
+      existingCompetition?.statusOverride === "cancelled" ||
+      existingCompetition?.statusOverride === "withdrawn"
+      ? existingCompetition.statusOverride
+      : "upcoming",
+  );
   const [locationName, setLocationName] = useState(
     existingCompetition?.locationName ?? "",
   );
@@ -520,6 +529,7 @@ export function CompetitionFormView({
           judgeName: judgeName.trim() || null,
           overallResult: overallResult.trim() || null,
           placement: placement.trim() || null,
+          statusOverride,
           notes: notes.trim() || null,
           customScores,
           mediaIds,
@@ -649,6 +659,34 @@ export function CompetitionFormView({
                 onChange={(e) => setCompetitionDate(e.target.value)}
                 className="min-h-[46px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-inter text-[14px] text-[var(--text-primary)]"
               />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="comp-status"
+                className="block font-inter text-[13px] font-medium text-[var(--text-secondary)]"
+              >
+                Status
+              </label>
+              <select
+                id="comp-status"
+                value={statusOverride}
+                onChange={(e) =>
+                  setStatusOverride(
+                    e.target.value as
+                      | "upcoming"
+                      | "completed"
+                      | "cancelled"
+                      | "withdrawn",
+                  )
+                }
+                className="min-h-[46px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-inter text-[14px] text-[var(--text-primary)]"
+              >
+                <option value="upcoming">Upcoming</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="withdrawn">Withdrawn</option>
+              </select>
             </div>
           </div>
 

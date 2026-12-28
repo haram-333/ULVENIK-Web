@@ -21,9 +21,9 @@ export interface OpenSourceLicenceEntry {
 export const APP_BUILD_INFO = {
   appName: "Ulvenik",
   tagline: "Train. Record. Progress.",
-  version: "0.1.0",
-  buildNumber: "2026.11.29",
-  releaseDateIso: "2026-11-29",
+  version: "1.0.0",
+  buildNumber: "2026.1",
+  releaseDateIso: "2026",
   supportEmail: "support@ulvenik.com",
   websiteUrl: "https://ulvenik.com",
   instagramHandle: "@ulvenik",
@@ -31,11 +31,11 @@ export const APP_BUILD_INFO = {
 
 export const APP_RELEASE_NOTES: readonly AppReleaseNoteEntry[] = [
   {
-    version: "0.1.0",
-    buildNumber: "2026.11.29",
-    releaseDateIso: "2026-11-29",
+    version: "1.0.0",
+    buildNumber: "2026.1",
+    releaseDateIso: "2026",
     summary:
-      "Initial web workspace release covering Core Training, Strength & Conditioning, Health & Goals, Timeline & Media, Sport Pack, Trainer Pack, and Account Settings.",
+      "Official 1.0.0 release covering Core Training, Strength & Conditioning, Health & Goals, Timeline & Media, Sport Pack, Trainer Pack, and Account Settings.",
     added: [
       "Unified dog profiles under My Dogs and Client Dogs with Training, S&C, Sport, Health and Media tabs.",
       "Custom user-defined Rewards and Equipment libraries reusable across Training, S&C and Sport sessions.",

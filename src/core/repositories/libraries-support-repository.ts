@@ -1,3 +1,4 @@
+import { isBackendAuthenticated, ulvenikApi } from "@/core/api/ulvenik-api";
 import { getUlvenikDb } from "@/core/db/dexie-db";
 import type {
   EquipmentRecord,
@@ -325,13 +326,31 @@ export async function submitSupportOrFeatureEntry(
     submittedAtIso: nowIso,
   };
 
-  return commitLocalEntityMutation(
+  const saved = await commitLocalEntityMutation(
     db.supportSubmissions,
     "support_submission",
     record,
     "create",
     2,
   );
+
+  if (isBackendAuthenticated()) {
+    try {
+      await ulvenikApi.submitSupportTicket({
+        category: input.category,
+        subject: cleanTitle,
+        description: cleanMsg,
+        contactEmail: input.replyEmail?.trim() || undefined,
+        diagnostics: input.includeDeviceDetails
+          ? { summary: input.deviceDetailsSummary ?? "", kind: input.kind }
+          : undefined,
+      });
+    } catch {
+      // Outbox retains local submission if offline or server unreachable
+    }
+  }
+
+  return saved;
 }
 
 export async function setHelpArticleHelpfulFeedback(params: {

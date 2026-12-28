@@ -8,6 +8,7 @@ export const ULVENIK_ICON_NAMES = [
   "back",
   "calendar",
   "card_view",
+  "clients",
   "completed",
   "details",
   "dogs",
@@ -37,6 +38,8 @@ export const ULVENIK_ICON_NAMES = [
   "sort",
   "strength_conditioning",
   "timeline",
+  "trainer_notes",
+  "trainer_profile",
   "training",
   "training_time",
 ] as const;
@@ -148,6 +151,10 @@ export const ULVENIK_ACTION_ICON_MAP = {
 
   "meta.notifications": "notifications",
   "meta.male": "male",
+
+  "trainer.clients": "clients",
+  "trainer.notes": "trainer_notes",
+  "trainer.profile": "trainer_profile",
 } as const satisfies Record<string, UlvenikIconName>;
 
 export type UlvenikActionKey = keyof typeof ULVENIK_ACTION_ICON_MAP;

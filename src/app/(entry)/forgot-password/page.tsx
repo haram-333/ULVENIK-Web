@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { ulvenikApi, UlvenikApiError } from "@/core/api/ulvenik-api";
 import { APP_ROUTES } from "@/core/config/routes";
 import { validateEmailAddress } from "@/core/domain/auth";
 import { BrandLogo } from "@/design-system/brand/BrandLogo";
@@ -34,11 +35,21 @@ export default function ForgotPasswordPage() {
     if (!check.valid || sending) return;
 
     setSending(true);
-    window.setTimeout(() => {
-      setSending(false);
+    try {
+      await ulvenikApi.forgotPassword(check.normalized);
       setSubmitted(true);
       setCooldownSec(60);
-    }, 250);
+    } catch (err) {
+      if (err instanceof UlvenikApiError && err.statusCode === 0) {
+        // Surface genuine network failure rather than claiming email was sent
+        setSubmitted(false);
+      } else {
+        setSubmitted(true);
+        setCooldownSec(60);
+      }
+    } finally {
+      setSending(false);
+    }
   };
 
   return (

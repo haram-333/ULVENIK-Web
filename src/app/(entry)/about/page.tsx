@@ -45,6 +45,9 @@ export default function AboutPage() {
             <h1 className="mt-2 font-barlow text-[34px] font-extrabold uppercase leading-none sm:text-[42px]">
               {APP_BUILD_INFO.tagline}
             </h1>
+            <p className="mt-2 font-barlow text-[18px] font-bold uppercase tracking-[0.06em] text-[var(--accent-mint)] sm:text-[20px]">
+              Where Drive Meets Control.
+            </p>
             <p className="mt-4 max-w-[46rem] font-inter text-[14px] font-light leading-[1.72] text-[var(--text-secondary)] sm:text-[15px]">
               Ulvenik is a dog training journal for owners, sport handlers and
               trainers. Keep training and strength &amp; conditioning sessions,

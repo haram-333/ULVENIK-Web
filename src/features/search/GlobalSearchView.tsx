@@ -26,19 +26,19 @@ import { EmptyState } from "@/design-system/components/EmptyState";
 import { SectionHeader } from "@/design-system/components/SectionHeader";
 import { UlvenikIcon } from "@/design-system/icons/UlvenikIcon";
 
-const KIND_FILTERS: readonly {
+const BASE_KIND_FILTERS: readonly {
   readonly key: GlobalSearchResultKind | "all";
   readonly label: string;
 }[] = [
   { key: "all", label: "All" },
   { key: "dog", label: "Dogs" },
-  { key: "session", label: "Sessions" },
-  { key: "skill", label: "Skills" },
-  { key: "exercise", label: "Exercises" },
+  { key: "session", label: "Training" },
   { key: "sc_activity", label: "S&C" },
   { key: "health", label: "Health" },
   { key: "goal", label: "Goals" },
   { key: "milestone", label: "Milestones" },
+  { key: "skill", label: "Skills" },
+  { key: "exercise", label: "Exercises" },
   { key: "media", label: "Media" },
   { key: "location", label: "Locations" },
   { key: "equipment", label: "Equipment" },
@@ -56,6 +56,16 @@ export function GlobalSearchView() {
     "all",
   );
   const [dogFilterId, setDogFilterId] = useState<string>("all");
+
+  const kindFilters = useMemo(() => {
+    if (!sportEnabled) return BASE_KIND_FILTERS;
+    const list = [...BASE_KIND_FILTERS];
+    list.splice(3, 0, { key: "competition", label: "Sport" });
+    return list;
+  }, [sportEnabled]);
+
+  const hasFilters = categoryFilter !== "all" || dogFilterId !== "all";
+  const hasQuery = query.trim().length > 0;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -234,8 +244,8 @@ export function GlobalSearchView() {
     <Container preset="settings" className="space-y-6">
       <SectionHeader
         eyebrow="One Search"
-        title="Search Ulvenik"
-        subtitle="Find dogs, sessions, skills, exercises, health records, goals, milestones, media, and locations."
+        title="Search All Records"
+        subtitle="Find dogs, training, sport, S&C, health records (including BCS), goals, milestones, media, and locations."
       />
 
       <form onSubmit={handleSubmitQuery} className="space-y-3">
@@ -251,7 +261,7 @@ export function GlobalSearchView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search dogs, training, goals, health, media and more…"
+            placeholder="Search all records..."
             className="min-h-[42px] w-full bg-transparent font-inter text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none md:text-[15px]"
           />
           {query ? (
@@ -261,10 +271,10 @@ export function GlobalSearchView() {
                 setQuery("");
                 inputRef.current?.focus();
               }}
-              aria-label="Clear search"
-              className="rounded-[8px] px-2.5 py-1 font-inter text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              aria-label="Clear Search"
+              className="shrink-0 rounded-[8px] px-2.5 py-1 font-inter text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
             >
-              Clear
+              Clear Search
             </button>
           ) : null}
         </div>
@@ -286,8 +296,8 @@ export function GlobalSearchView() {
             </select>
           ) : null}
 
-          <div className="flex flex-wrap gap-1.5">
-            {KIND_FILTERS.map((f) => {
+          <div className="flex flex-wrap items-center gap-1.5">
+            {kindFilters.map((f) => {
               const active = categoryFilter === f.key;
               return (
                 <button
@@ -304,6 +314,31 @@ export function GlobalSearchView() {
                 </button>
               );
             })}
+            {hasFilters ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryFilter("all");
+                  setDogFilterId("all");
+                }}
+                className="min-h-[34px] rounded-[10px] border border-[var(--border-hairline)] px-3 font-inter text-[12px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-moss)] hover:text-[var(--text-primary)]"
+              >
+                Clear Filters
+              </button>
+            ) : null}
+            {hasQuery && hasFilters ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setCategoryFilter("all");
+                  setDogFilterId("all");
+                }}
+                className="min-h-[34px] rounded-[10px] border border-[var(--border-hairline)] px-3 font-inter text-[12px] font-medium text-[var(--accent-mint)] hover:border-[var(--accent-mint)]"
+              >
+                Clear All
+              </button>
+            ) : null}
           </div>
         </div>
       </form>
@@ -423,7 +458,7 @@ export function GlobalSearchView() {
               <Button variant="secondary" onClick={() => setQuery("")}>
                 Clear Search
               </Button>
-              {(categoryFilter !== "all" || dogFilterId !== "all") && (
+              {hasFilters ? (
                 <Button
                   variant="ghost"
                   onClick={() => {
@@ -431,9 +466,21 @@ export function GlobalSearchView() {
                     setDogFilterId("all");
                   }}
                 >
-                  Reset Filters
+                  Clear Filters
                 </Button>
-              )}
+              ) : null}
+              {hasQuery && hasFilters ? (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setQuery("");
+                    setCategoryFilter("all");
+                    setDogFilterId("all");
+                  }}
+                >
+                  Clear All
+                </Button>
+              ) : null}
             </div>
           }
         />
@@ -446,7 +493,9 @@ export function GlobalSearchView() {
           {groupedResults.map(([groupLabel, items]) => (
             <section key={groupLabel} className="space-y-2.5">
               <h2 className="font-barlow text-[17px] font-bold uppercase tracking-[0.05em] text-[var(--text-secondary)]">
-                {groupLabel} ({items.length})
+                {groupLabel === "Dogs"
+                  ? `Dogs (${items.length} ${items.length === 1 ? "profile" : "profiles"})`
+                  : `${groupLabel} (${items.length})`}
               </h2>
               <div className="space-y-2.5">
                 {items.map((item) => (

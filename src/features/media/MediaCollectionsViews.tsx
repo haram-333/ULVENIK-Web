@@ -327,6 +327,7 @@ export function MediaCollectionDetailView({
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const [deleteCollectionOpen, setDeleteCollectionOpen] = useState(false);
 
   const decodedId = decodeURIComponent(collectionId);
 
@@ -413,10 +414,7 @@ export function MediaCollectionDetailView({
               type="button"
               variant="ghost"
               className="text-[#E06C6C]"
-              onClick={async () => {
-                await deletePersonalMediaCollection(ctx, personal.id);
-                router.replace(`/dogs/${dogId}/media/collections` as Route);
-              }}
+              onClick={() => setDeleteCollectionOpen(true)}
             >
               Delete Collection
             </Button>
@@ -463,9 +461,12 @@ export function MediaCollectionDetailView({
               <MediaThumbnailTile
                 item={item}
                 dogId={dogId}
-                viewerHref={`/dogs/${dogId}/media/${item.id}${
-                  galleryIdsParam ? `?list=${encodeURIComponent(galleryIdsParam)}` : ""
-                }`}
+                viewerHref={`/dogs/${dogId}/media/${item.id}?${[
+                  galleryIdsParam ? `list=${encodeURIComponent(galleryIdsParam)}` : "",
+                  personal ? `collectionId=${encodeURIComponent(personal.id)}` : "",
+                ]
+                  .filter(Boolean)
+                  .join("&")}`}
                 selectMode={selectMode}
                 selected={selectedIds.includes(item.id)}
                 onToggleSelect={(id) =>
@@ -491,6 +492,40 @@ export function MediaCollectionDetailView({
           ))}
         </div>
       )}
+
+      {personal ? (
+        <ResponsiveModalOrSheet
+          open={deleteCollectionOpen}
+          onClose={() => setDeleteCollectionOpen(false)}
+          title="Delete collection?"
+        >
+          <div className="space-y-4">
+            <p className="font-inter text-[14px] text-[var(--text-secondary)]">
+              This will remove the collection, but all files will remain in your Media Library.
+            </p>
+            <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setDeleteCollectionOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={async () => {
+                  await deletePersonalMediaCollection(ctx, personal.id);
+                  setDeleteCollectionOpen(false);
+                  router.replace(`/dogs/${dogId}/media/collections` as Route);
+                }}
+              >
+                Delete Collection
+              </Button>
+            </div>
+          </div>
+        </ResponsiveModalOrSheet>
+      ) : null}
     </Container>
   );
 }

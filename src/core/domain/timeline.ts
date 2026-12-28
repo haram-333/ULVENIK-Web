@@ -13,7 +13,7 @@ import type {
   TimelineAnnotationRecord,
   TimelineSourceType,
 } from "@/core/db/schema";
-import { sortByOriginalDate } from "@/core/domain/counting";
+import { resolveCompetitionPhase, sortByOriginalDate } from "@/core/domain/counting";
 import {
   formatDurationCompact,
   formatRegionalDate,
@@ -182,6 +182,7 @@ export function buildTimelineEntries(input: TimelineBuildInput): TimelineEntry[]
   // 1. Sessions (excluding drafts; excluding cancelled planned future placeholders)
   for (const s of input.sessions) {
     if (s.isDeleted || s.isDraft || s.isScheduled) continue;
+    if (s.category === "sport" && !input.sportPackEnabled) continue;
     const key = `session:${s.id}`;
     presentKeys.add(key);
     const ann = annotationMap.get(key);
@@ -292,6 +293,10 @@ export function buildTimelineEntries(input: TimelineBuildInput): TimelineEntry[]
     const ann = annotationMap.get(key);
     const dogName = dogMap.get(h.dogId)?.name ?? "Unknown Dog";
     const meta = HEALTH_CATEGORY_MAP[h.category];
+    const healthDisplayLabel =
+      h.category === "vaccination" && h.details?.subType === "titre_test"
+        ? "Titre Test"
+        : meta.label;
     const mediaFlags = resolveMediaFlags(h.mediaIds);
 
     const clinicOrVet =
@@ -300,17 +305,17 @@ export function buildTimelineEntries(input: TimelineBuildInput): TimelineEntry[]
       h.details?.veterinarian ||
       null;
 
-    let summaryLine: string = meta.label;
+    let summaryLine: string = healthDisplayLabel;
     if (h.category === "weight" && typeof h.numericValue === "number") {
       const wUnit = h.unit === "lb" ? "lb" : "kg";
-      summaryLine = `${meta.label} · ${formatWeightDisplay(h.numericValue, wUnit, wUnit)}`;
+      summaryLine = `${healthDisplayLabel} · ${formatWeightDisplay(h.numericValue, wUnit, wUnit)}`;
     } else if (
       h.category === "body_condition" &&
       typeof h.bodyConditionScore === "number"
     ) {
-      summaryLine = `${meta.label} · ${h.bodyConditionScore}/9`;
+      summaryLine = `${healthDisplayLabel} · BCS ${h.bodyConditionScore}/9`;
     } else if (clinicOrVet) {
-      summaryLine = `${meta.label} · ${clinicOrVet}`;
+      summaryLine = `${healthDisplayLabel} · ${clinicOrVet}`;
     }
 
     const lat = ann?.latitude ?? null;
@@ -337,6 +342,9 @@ export function buildTimelineEntries(input: TimelineBuildInput): TimelineEntry[]
       searchableText: [
         h.title,
         meta.label,
+        h.category === "body_condition"
+          ? `bcs body condition score ${h.bodyConditionScore ?? ""}`
+          : "",
         h.notes ?? "",
         clinicOrVet ?? "",
         ...mediaFlags.names,
@@ -528,7 +536,16 @@ export function buildTimelineEntries(input: TimelineBuildInput): TimelineEntry[]
       isTimelineArchived: Boolean(ann?.isTimelineArchived),
       archivedAtIso: ann?.archivedAtIso ?? null,
       isOriginalDeleted: false,
-      competitionStatus: undefined,
+      competitionStatus:
+        c.statusOverride === "cancelled"
+          ? "cancelled"
+          : c.statusOverride === "withdrawn"
+            ? "withdrawn"
+            : c.statusOverride === "completed"
+              ? "completed"
+              : resolveCompetitionPhase(c) === "history"
+                ? "completed"
+                : "upcoming",
       routeHref: getAuthoritativeRecordHref("competition", c.id, c.dogId),
       iconAction: "module.goals",
     });
@@ -692,10 +709,17 @@ export function computeTimelineStats(
   sportPackEnabled: boolean,
   now = new Date(),
 ): TimelineStatisticsSummary {
+  const yearNow = now.getUTCFullYear();
+  const monthNow = now.getUTCMonth() + 1;
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+  const todayYmd = `${yearNow}-${pad2(monthNow)}-${pad2(now.getUTCDate())}`;
+
   const matching = entries.filter(
     (e) =>
       !e.isTimelineArchived &&
       !e.isOriginalDeleted &&
+      e.originalDate.slice(0, 10) <= todayYmd &&
+      e.competitionStatus !== "upcoming" &&
       isIsoInTimelinePeriod(e.originalDate, period, customStartYmd, customEndYmd, now),
   );
 
@@ -713,11 +737,6 @@ export function computeTimelineStats(
     ...c,
     count: catCounts.get(c.key) ?? 0,
   }));
-
-  const yearNow = now.getUTCFullYear();
-  const monthNow = now.getUTCMonth() + 1;
-  const pad2 = (n: number) => String(n).padStart(2, "0");
-  const todayYmd = `${yearNow}-${pad2(monthNow)}-${pad2(now.getUTCDate())}`;
 
   // Determine effective date bounds (no future buckets!)
   let minYmd = todayYmd;

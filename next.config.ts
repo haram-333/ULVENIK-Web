@@ -17,6 +17,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    const upstream = (
+      process.env.ULVENIK_UPSTREAM_API_URL ??
+      "https://ulvenik-api.onrender.com/api/v1"
+    ).replace(/\/+$/, "");
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${upstream}/:path*`,
+      },
+    ];
+  },
   async headers() {
     return [
       {

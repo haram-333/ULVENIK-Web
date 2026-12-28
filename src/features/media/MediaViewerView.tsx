@@ -18,6 +18,7 @@ import {
   deleteMediaItemsWithLinks,
   getMediaBlobForItem,
   linkMediaToRecords,
+  removeMediaFromPersonalCollection,
   toggleMediaFavourite,
   unlinkMediaFromRecord,
   updateMediaItemDetails,
@@ -43,6 +44,7 @@ export function MediaViewerView({
   const router = useRouter();
   const accountCtx = useActiveAccountContext();
   const regional = accountCtx.account?.regional;
+  const activeCollectionId = sp.get("collectionId");
 
   const listParam = sp.get("list");
   const initialGalleryIds = useMemo(
@@ -668,13 +670,27 @@ export function MediaViewerView({
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {personalMemberships.map((c) => (
-                  <Link
+                  <span
                     key={c.id}
-                    href={`/dogs/${dogId}/media/collections/${encodeURIComponent(c.id)}` as Route}
-                    className="rounded-[8px] border border-[var(--accent-moss)]/50 bg-[var(--accent-primary)]/15 px-2.5 py-1 font-inter text-[12px] text-[var(--accent-mint)]"
+                    className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--accent-moss)]/50 bg-[var(--accent-primary)]/15 px-2.5 py-1 font-inter text-[12px] text-[var(--accent-mint)]"
                   >
-                    {c.name}
-                  </Link>
+                    <Link
+                      href={`/dogs/${dogId}/media/collections/${encodeURIComponent(c.id)}` as Route}
+                      className="hover:underline"
+                    >
+                      {c.name}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={`Remove from ${c.name}`}
+                      onClick={() =>
+                        void removeMediaFromPersonalCollection(ctx, currentItem.id, c.id)
+                      }
+                      className="text-[12px] text-[var(--text-muted)] hover:text-[#E06C6C]"
+                    >
+                      ×
+                    </button>
+                  </span>
                 ))}
               </div>
             )}
@@ -703,6 +719,30 @@ export function MediaViewerView({
           >
             Add to Collection
           </Button>
+          {personalMemberships.length > 0 ? (
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={async () => {
+                setMenuOpen(false);
+                if (
+                  activeCollectionId &&
+                  personalMemberships.some((c) => c.id === activeCollectionId)
+                ) {
+                  await removeMediaFromPersonalCollection(
+                    ctx,
+                    currentItem.id,
+                    activeCollectionId,
+                  );
+                } else {
+                  setPickedColIds([...currentItem.collectionIds]);
+                  setAddColOpen(true);
+                }
+              }}
+            >
+              Remove from Collection
+            </Button>
+          ) : null}
           <Button
             variant="secondary"
             fullWidth

@@ -113,18 +113,18 @@ export const HEALTH_CATEGORY_MAP = Object.fromEntries(
 
 export const BCS_SCORE_GUIDE: ReadonlyArray<{
   readonly score: number;
-  readonly band: "Underweight" | "Ideal" | "Overweight";
+  readonly band: "Under Ideal" | "Ideal" | "Over Ideal";
   readonly summary: string;
 }> = [
-  { score: 1, band: "Underweight", summary: "Emaciated — ribs, spine and pelvic bones prominently visible; no discernible fat." },
-  { score: 2, band: "Underweight", summary: "Very thin — bony prominences easily seen with minimal muscle mass." },
-  { score: 3, band: "Underweight", summary: "Thin — ribs easily palpated and faintly visible with pronounced waist." },
+  { score: 1, band: "Under Ideal", summary: "Emaciated — ribs, spine and pelvic bones prominently visible; no discernible fat." },
+  { score: 2, band: "Under Ideal", summary: "Very thin — bony prominences easily seen with minimal muscle mass." },
+  { score: 3, band: "Under Ideal", summary: "Thin — ribs easily palpated and faintly visible with pronounced waist." },
   { score: 4, band: "Ideal", summary: "Ideal (Lean) — ribs easily felt under minimal fat; clear waist from above." },
   { score: 5, band: "Ideal", summary: "Ideal — ribs palpated without excess fat; smooth waist and abdominal tuck." },
-  { score: 6, band: "Overweight", summary: "Slightly overweight — ribs felt under moderate fat cover; waist discernible." },
-  { score: 7, band: "Overweight", summary: "Overweight — ribs difficult to feel; noticeable fat deposits over spine and tail." },
-  { score: 8, band: "Overweight", summary: "Obese — ribs cannot be felt under heavy fat layer; absent waist." },
-  { score: 9, band: "Overweight", summary: "Severely obese — massive fat deposits over thorax, spine, neck and limbs." },
+  { score: 6, band: "Over Ideal", summary: "Slightly overweight — ribs felt under moderate fat cover; waist discernible." },
+  { score: 7, band: "Over Ideal", summary: "Overweight — ribs difficult to feel; noticeable fat deposits over spine and tail." },
+  { score: 8, band: "Over Ideal", summary: "Obese — ribs cannot be felt under heavy fat layer; absent waist." },
+  { score: 9, band: "Over Ideal", summary: "Severely obese — massive fat deposits over thorax, spine, neck and limbs." },
 ];
 
 export const REPRODUCTIVE_AREA_GROUPS: ReadonlyArray<{
@@ -299,7 +299,9 @@ export function computeDogHealthOverview(params: {
       subtitle:
         rem.category === "custom"
           ? "Health Reminder"
-          : (HEALTH_CATEGORY_MAP[rem.category]?.label ?? "Health Reminder"),
+          : rem.category === "titre_test"
+            ? "Titre Test"
+            : (HEALTH_CATEGORY_MAP[rem.category]?.label ?? "Health Reminder"),
       dueAtIso: rem.dueAtIso,
       hrefRecordId: rem.linkedHealthRecordId ?? null,
       reminderId: rem.id,

@@ -26,12 +26,13 @@ import { ResponsiveModalOrSheet } from "@/design-system/components/ResponsiveMod
 import { UlvenikIcon } from "@/design-system/icons/UlvenikIcon";
 
 const REMINDER_TYPES: ReadonlyArray<{
-  readonly value: HealthCategory | "custom";
+  readonly value: HealthCategory | "titre_test" | "custom";
   readonly label: string;
 }> = [
   { value: "medication", label: "Medication" },
   { value: "supplement", label: "Supplement" },
   { value: "vaccination", label: "Vaccination" },
+  { value: "titre_test", label: "Titre Test" },
   { value: "parasite_prevention", label: "Parasite Prevention" },
   { value: "vet_visit", label: "Vet Appointment" },
   { value: "other", label: "Other" },
@@ -77,7 +78,7 @@ export function HealthRemindersView({
   const [deleteTarget, setDeleteTarget] = useState<HealthReminderRecord | null>(null);
 
   const [title, setTitle] = useState("");
-  const [remType, setRemType] = useState<HealthCategory | "custom">("medication");
+  const [remType, setRemType] = useState<HealthCategory | "titre_test" | "custom">("medication");
   const [dateInput, setDateInput] = useState("");
   const [timeInput, setTimeInput] = useState("09:00");
   const [repeatRule, setRepeatRule] = useState<ReminderRepeatRule>("none");
@@ -348,7 +349,7 @@ export function HealthRemindersView({
               <select
                 value={remType}
                 onChange={(e) =>
-                  setRemType(e.target.value as HealthCategory | "custom")
+                  setRemType(e.target.value as HealthCategory | "titre_test" | "custom")
                 }
                 className="min-h-[42px] w-full rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-[14px]"
               >

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
-  signInWithEmailLocally,
+  signInWithAppleBackend,
+  signInWithEmailBackend,
+  signInWithGoogleBackend,
   updateBiometricPreference,
 } from "@/core/auth/local-auth-service";
 import { APP_ROUTES } from "@/core/config/routes";
@@ -44,8 +46,12 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const res = await signInWithEmailLocally({ email: check.normalized, password });
+      const res = await signInWithEmailBackend({ email: check.normalized, password });
       if (!res.ok) {
+        if (res.code === "EMAIL_NOT_VERIFIED") {
+          router.push(APP_ROUTES.verifyEmail);
+          return;
+        }
         setFormError(res.error);
         return;
       }
@@ -148,16 +154,36 @@ export default function LoginPage() {
           <AuthProviderButtons
             dividerLabel="or"
             disabled={submitting}
-            onAppleClick={() =>
-              setProviderNotice(
-                "Continue with Apple will sign in once live Apple OAuth is configured on the authentication server.",
-              )
-            }
-            onGoogleClick={() =>
-              setProviderNotice(
-                "Continue with Google will sign in once live Google OAuth is configured on the authentication server.",
-              )
-            }
+            onAppleClick={async () => {
+              setFormError(null);
+              setProviderNotice(null);
+              setSubmitting(true);
+              try {
+                const res = await signInWithAppleBackend();
+                if (!res.ok) {
+                  setFormError(res.error);
+                  return;
+                }
+                router.push(APP_ROUTES.home);
+              } finally {
+                setSubmitting(false);
+              }
+            }}
+            onGoogleClick={async () => {
+              setFormError(null);
+              setProviderNotice(null);
+              setSubmitting(true);
+              try {
+                const res = await signInWithGoogleBackend();
+                if (!res.ok) {
+                  setFormError(res.error);
+                  return;
+                }
+                router.push(APP_ROUTES.home);
+              } finally {
+                setSubmitting(false);
+              }
+            }}
           />
 
           {providerNotice ? (

@@ -6,15 +6,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getUlvenikDb } from "@/core/db/dexie-db";
-import type { MediaItemRecord } from "@/core/db/schema";
+import type { HealthDoseLogEntry, MediaItemRecord } from "@/core/db/schema";
 import { formatRegionalDate, formatRegionalTime } from "@/core/domain/datetime";
 import { HEALTH_CATEGORY_MAP } from "@/core/domain/health";
 import { useActiveAccountContext } from "@/core/repositories/account-repository";
 import {
   archiveHealthRecord,
   completeHealthTreatmentCourse,
+  deleteMedicationDoseLog,
   logMedicationDose,
   softDeleteHealthRecord,
+  updateMedicationDoseLog,
 } from "@/core/repositories/health-repository";
 import { Button } from "@/design-system/components/Button";
 import { Card } from "@/design-system/components/Card";
@@ -54,6 +56,11 @@ export function HealthRecordDetailsView({
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<MediaItemRecord | null>(null);
+  const [editingDose, setEditingDose] = useState<HealthDoseLogEntry | null>(null);
+  const [doseStatus, setDoseStatus] = useState<"given" | "skipped">("given");
+  const [doseDate, setDoseDate] = useState("");
+  const [doseTime, setDoseTime] = useState("");
+  const [deletingDose, setDeletingDose] = useState<HealthDoseLogEntry | null>(null);
 
   if (bundle === undefined) {
     return (
@@ -112,9 +119,10 @@ export function HealthRecordDetailsView({
         )
       : [];
 
-  const attachedMedia = record.mediaIds
-    .map((id) => bundle.mediaItems.find((m) => m.id === id))
-    .filter((m): m is MediaItemRecord => Boolean(m));
+  const attachedMedia = bundle.mediaItems.filter(
+    (m) =>
+      record.mediaIds.includes(m.id) || m.linkedHealthIds.includes(record.id),
+  );
 
   return (
     <Container preset="settings" className="space-y-6 pb-12">
@@ -380,15 +388,40 @@ export function HealthRecordDetailsView({
               {d.doseLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="flex items-center justify-between rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[13px]"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[13px]"
                 >
-                  <span className="font-medium capitalize text-[var(--accent-mint)]">
-                    {log.status}
-                  </span>
-                  <span className="text-[var(--text-muted)]">
-                    {formatRegionalDate(log.loggedAtIso, dateFmt, tzIana)} ·{" "}
-                    {formatRegionalTime(log.loggedAtIso, timeFmt, tzIana)}
-                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-medium capitalize text-[var(--accent-mint)]">
+                      {log.status}
+                    </span>
+                    <span className="text-[var(--text-muted)]">
+                      {formatRegionalDate(log.loggedAtIso, dateFmt, tzIana)} ·{" "}
+                      {formatRegionalTime(log.loggedAtIso, timeFmt, tzIana)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label="Edit dose log"
+                      onClick={() => {
+                        setEditingDose(log);
+                        setDoseStatus(log.status);
+                        setDoseDate(log.loggedAtIso.slice(0, 10));
+                        setDoseTime(log.loggedAtIso.slice(11, 16) || "09:00");
+                      }}
+                      className="rounded-[8px] border border-[var(--border-hairline)] px-2.5 py-1 font-inter text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-moss)] hover:text-[var(--text-primary)]"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Delete dose log"
+                      onClick={() => setDeletingDose(log)}
+                      className="rounded-[8px] border border-[#B45353]/40 px-2.5 py-1 font-inter text-[11px] font-medium text-[#E06C6C] hover:bg-[#B45353]/15"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -542,6 +575,117 @@ export function HealthRecordDetailsView({
         media={previewMedia}
         onClose={() => setPreviewMedia(null)}
       />
+
+      <ResponsiveModalOrSheet
+        open={Boolean(editingDose)}
+        onClose={() => setEditingDose(null)}
+        title="Edit Dose Log"
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="block font-inter text-[13px] font-medium text-[var(--text-secondary)]">
+              Status
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {(["given", "skipped"] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setDoseStatus(st)}
+                  className={`min-h-[42px] rounded-[10px] border font-inter text-[13px] font-semibold capitalize ${
+                    doseStatus === st
+                      ? "border-[var(--accent-mint)] bg-[var(--accent-primary)]/20 text-[var(--text-primary)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="block font-inter text-[13px] font-medium text-[var(--text-secondary)]">
+                Date
+              </label>
+              <input
+                type="date"
+                value={doseDate}
+                onChange={(e) => setDoseDate(e.target.value)}
+                className="min-h-[44px] w-full rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-[14px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block font-inter text-[13px] font-medium text-[var(--text-secondary)]">
+                Time
+              </label>
+              <input
+                type="time"
+                value={doseTime}
+                onChange={(e) => setDoseTime(e.target.value)}
+                className="min-h-[44px] w-full rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 text-[14px]"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <Button variant="secondary" onClick={() => setEditingDose(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={async () => {
+                if (!editingDose || !doseDate) return;
+                const iso = `${doseDate}T${doseTime || "09:00"}:00Z`;
+                await updateMedicationDoseLog(
+                  {
+                    ownerUserId: accountCtx.ownerUserId,
+                    deviceId: accountCtx.deviceId,
+                  },
+                  record.id,
+                  editingDose.id,
+                  { status: doseStatus, loggedAtIso: iso },
+                );
+                setEditingDose(null);
+              }}
+            >
+              Save Changes
+            </Button>
+          </div>
+        </div>
+      </ResponsiveModalOrSheet>
+
+      <ResponsiveModalOrSheet
+        open={Boolean(deletingDose)}
+        onClose={() => setDeletingDose(null)}
+        title="Delete Dose Log?"
+      >
+        <div className="space-y-4">
+          <p className="font-inter text-[14px] text-[var(--text-secondary)]">
+            Permanently remove this dose log entry from &ldquo;{record.title}&rdquo;?
+          </p>
+          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <Button variant="secondary" onClick={() => setDeletingDose(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={async () => {
+                if (!deletingDose) return;
+                await deleteMedicationDoseLog(
+                  {
+                    ownerUserId: accountCtx.ownerUserId,
+                    deviceId: accountCtx.deviceId,
+                  },
+                  record.id,
+                  deletingDose.id,
+                );
+                setDeletingDose(null);
+              }}
+            >
+              Delete Dose Log
+            </Button>
+          </div>
+        </div>
+      </ResponsiveModalOrSheet>
     </Container>
   );
 }

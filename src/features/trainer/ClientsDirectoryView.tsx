@@ -91,8 +91,9 @@ export function ClientsDirectoryView() {
               <p className="font-inter text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--accent-mint)]">
                 Trainer Directory
               </p>
-              <h1 className="font-barlow text-[28px] font-extrabold uppercase leading-none sm:text-[34px]">
-                My Clients
+              <h1 className="flex items-center gap-2.5 font-barlow text-[28px] font-extrabold uppercase leading-none sm:text-[34px]">
+                <UlvenikIcon action="trainer.clients" size={24} className="text-[var(--accent-mint)]" />
+                <span>My Clients</span>
               </h1>
             </div>
           </div>

@@ -157,6 +157,13 @@ export function resolveCompetitionPhase(
   now = new Date(),
 ): "archived" | "upcoming" | "history" {
   if (comp.isArchived) return "archived";
+  if (
+    comp.statusOverride === "completed" ||
+    comp.statusOverride === "cancelled" ||
+    comp.statusOverride === "withdrawn"
+  ) {
+    return "history";
+  }
   const dt = new Date(comp.originalDate).getTime();
   if (Number.isNaN(dt)) return "upcoming";
   return dt < now.getTime() ? "history" : "upcoming";
