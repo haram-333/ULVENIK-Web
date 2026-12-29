@@ -123,11 +123,13 @@ export const liveBillingAdapter: PaymentProviderAdapter = {
         cancelUrl: `${origin}/more/subscription?checkout=cancel`,
       });
       const checkoutUrl =
-        typeof res.url === "string"
-          ? res.url
-          : typeof res.checkoutUrl === "string"
-            ? res.checkoutUrl
-            : undefined;
+        typeof res.checkout_url === "string"
+          ? res.checkout_url
+          : typeof res.url === "string"
+            ? res.url
+            : typeof res.checkoutUrl === "string"
+              ? res.checkoutUrl
+              : undefined;
       if (checkoutUrl && typeof window !== "undefined") {
         window.location.assign(checkoutUrl);
       }
