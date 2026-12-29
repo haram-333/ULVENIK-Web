@@ -319,7 +319,7 @@ export function CustomLibrariesView({
                 className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <p className="font-barlow text-[18px] font-bold uppercase tracking-[0.02em]">
                       {item.name}
                     </p>
@@ -328,10 +328,10 @@ export function CustomLibrariesView({
                         {item.typeLabel}
                       </span>
                     ) : null}
-                    <span className="font-inter text-[11px] text-[var(--text-muted)]">
-                      Used in {usedCount} session{usedCount === 1 ? "" : "s"}
-                    </span>
                   </div>
+                  <p className="mt-0.5 font-inter text-[12px] text-[var(--text-muted)]">
+                    Used in {usedCount} session{usedCount === 1 ? "" : "s"}
+                  </p>
                   {item.notes ? (
                     <p className="mt-1 font-inter text-[12px] text-[var(--text-secondary)]">
                       {item.notes}

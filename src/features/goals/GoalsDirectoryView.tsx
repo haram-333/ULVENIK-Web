@@ -240,7 +240,7 @@ export function GoalsDirectoryView({
                 </p>
               </div>
             </div>
-            <span className="font-inter text-[12px] font-medium text-[var(--accent-mint)]">
+            <span className="shrink-0 whitespace-nowrap font-inter text-[12px] font-medium text-[var(--accent-mint)]">
               Switch Dog
             </span>
           </button>
@@ -320,12 +320,12 @@ export function GoalsDirectoryView({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             aria-label="Category filter"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="min-h-[38px] rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[12px]"
+            className="min-h-[40px] min-w-0 flex-1 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[12px] sm:flex-none"
           >
             <option value="all">All Categories</option>
             {GOAL_CATEGORIES.filter((c) => !c.sportOnly || sportEnabled).map((c) => (
@@ -341,7 +341,7 @@ export function GoalsDirectoryView({
             onChange={(e) =>
               setMethodFilter(e.target.value as "all" | "automatic" | "manual")
             }
-            className="min-h-[38px] rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[12px]"
+            className="min-h-[40px] min-w-0 flex-1 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[12px] sm:flex-none"
           >
             <option value="all">Automatic &amp; Manual</option>
             <option value="automatic">Automatic Only</option>
@@ -351,7 +351,7 @@ export function GoalsDirectoryView({
           <button
             type="button"
             onClick={() => setShowArchived((p) => !p)}
-            className={`min-h-[38px] rounded-[10px] border px-3 font-inter text-[12px] font-medium ${
+            className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-[10px] border px-3.5 font-inter text-[12px] font-medium ${
               showArchived
                 ? "border-[var(--accent-mint)] bg-[var(--accent-primary)]/15 text-[var(--accent-mint)]"
                 : "border-[var(--border-hairline)] bg-[var(--bg-section)] text-[var(--text-secondary)]"

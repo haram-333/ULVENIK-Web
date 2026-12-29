@@ -722,7 +722,7 @@ export function ReportBugView() {
   const accountCtx = useActiveAccountContext();
   const { dict, languageCode } = useUlvenikTranslations();
 
-  const [category, setCategory] = useState("App Error / Unexpected Behaviour");
+  const [category, setCategory] = useState("App Error / Bug");
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [steps, setSteps] = useState("");
@@ -816,7 +816,7 @@ export function ReportBugView() {
               onChange={(e) => setCategory(e.target.value)}
               className="min-h-[44px] w-full truncate rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pe-8 ps-3 font-inter text-[14px] text-[var(--text-primary)]"
             >
-              <option>App Error / Unexpected Behaviour</option>
+              <option>App Error / Bug</option>
               <option>Sync / Offline Storage</option>
               <option>Layout / Display</option>
               <option>Timer / Media</option>

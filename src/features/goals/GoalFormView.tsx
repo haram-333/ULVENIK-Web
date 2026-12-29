@@ -548,14 +548,14 @@ export function GoalFormView({
             </div>
           ) : (
             <div className="space-y-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => {
                     setManualMode("measurable");
                     setDirty(true);
                   }}
-                  className={`min-h-[40px] rounded-[10px] border font-inter text-[13px] font-medium ${
+                  className={`min-h-[42px] rounded-[10px] border px-3 font-inter text-[13px] font-medium ${
                     manualMode === "measurable"
                       ? "border-transparent bg-[var(--accent-primary)] text-[var(--text-on-accent)]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-section)]"
@@ -569,7 +569,7 @@ export function GoalFormView({
                     setManualMode("milestone");
                     setDirty(true);
                   }}
-                  className={`min-h-[40px] rounded-[10px] border font-inter text-[13px] font-medium ${
+                  className={`min-h-[42px] rounded-[10px] border px-3 font-inter text-[13px] font-medium ${
                     manualMode === "milestone"
                       ? "border-transparent bg-[var(--accent-primary)] text-[var(--text-on-accent)]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-section)]"
@@ -668,8 +668,8 @@ export function GoalFormView({
 
           {/* Link a Record (Searchable Multi-Select across Dog's Skills, Exercises, S&C, Health) */}
           <div className="space-y-2.5 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
                 <p className="font-inter text-[13px] font-medium text-[var(--text-primary)]">
                   Link a Record (Optional)
                 </p>
@@ -677,7 +677,7 @@ export function GoalFormView({
                   Linking alone does not advance progress; qualifying events count automatically when enabled.
                 </p>
               </div>
-              <Button variant="secondary" onClick={() => setLinkModalOpen(true)}>
+              <Button variant="secondary" className="w-full shrink-0 whitespace-nowrap sm:w-auto" onClick={() => setLinkModalOpen(true)}>
                 Select ({linkedRefs.length})
               </Button>
             </div>

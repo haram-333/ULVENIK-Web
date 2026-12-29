@@ -332,7 +332,7 @@ export function DogFormView({ existingDog }: DogFormViewProps) {
 
           {/* Age: Date of Birth OR Manual Age in Years */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <span className="font-inter text-[13px] font-medium text-[var(--text-secondary)]">
                 Age / Date of Birth
               </span>

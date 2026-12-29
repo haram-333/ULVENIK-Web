@@ -211,10 +211,11 @@ export function TimelineActivityMapView() {
         >
           ← Back to Timeline
         </Link>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-2">
           <Button
             type="button"
             variant="secondary"
+            className="w-full px-2.5 text-[12px] sm:w-auto sm:px-5 sm:text-[14px]"
             onClick={() => {
               setDraftCat(categoryFilter);
               setDraftPeriod(period);
@@ -223,11 +224,11 @@ export function TimelineActivityMapView() {
           >
             Filters
           </Button>
-          <Button type="button" variant="secondary" onClick={() => setDisplayOpen(true)}>
+          <Button type="button" variant="secondary" className="w-full px-2.5 text-[12px] sm:w-auto sm:px-5 sm:text-[14px]" onClick={() => setDisplayOpen(true)}>
             Map Display
           </Button>
-          <Button type="button" variant="secondary" onClick={showAllLocations}>
-            Show All Locations
+          <Button type="button" variant="secondary" className="w-full px-2.5 text-[12px] sm:w-auto sm:px-5 sm:text-[14px]" onClick={showAllLocations}>
+            All Places
           </Button>
         </div>
       </div>

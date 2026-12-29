@@ -258,11 +258,12 @@ export function NotificationsInboxView() {
         title="Notifications"
         subtitle="Important reminders, updates and activity from across Ulvenik."
         action={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             {inbox && inbox.unreadCount > 0 ? (
               <Button
                 type="button"
                 variant="secondary"
+                className="min-h-[40px] px-4 py-1.5 text-[13px]"
                 onClick={() => markAllNotificationsRead(ctx, inbox.items)}
               >
                 Mark All as Read
@@ -270,7 +271,8 @@ export function NotificationsInboxView() {
             ) : null}
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
+              className="min-h-[40px] px-4 py-1.5 text-[13px]"
               onClick={() => {
                 setSelectionMode((v) => !v);
                 setSelectedIds([]);
@@ -279,7 +281,7 @@ export function NotificationsInboxView() {
               {selectionMode ? "Done" : "Select"}
             </Button>
             <Link href="/more">
-              <Button type="button" variant="ghost">
+              <Button type="button" variant="secondary" className="min-h-[40px] px-4 py-1.5 text-[13px]">
                 Notification Settings
               </Button>
             </Link>

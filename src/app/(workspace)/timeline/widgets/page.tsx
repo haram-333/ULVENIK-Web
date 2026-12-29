@@ -73,11 +73,6 @@ function TimelineWidgetsInner() {
         eyebrow="In-App Panels"
         title="Home Widgets"
         subtitle="Choose which panels appear on your Home page."
-        action={
-          <Button type="button" onClick={() => setEditorOpen(true)}>
-            Edit Home Layout
-          </Button>
-        }
       />
 
       <HomeWidgetsDisplay

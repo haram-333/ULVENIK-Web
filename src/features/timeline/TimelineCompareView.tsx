@@ -243,14 +243,14 @@ export function TimelineCompareView() {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Card padding="sm" className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-inter text-[12px] text-[var(--text-muted)]">
               First Date Range ({comparison.firstDays} days)
             </p>
             <Button
               type="button"
               variant="ghost"
-              className="min-h-[36px] px-3 py-1.5 text-[12px]"
+              className="min-h-[36px] shrink-0 whitespace-nowrap px-3 py-1.5 text-[12px]"
               onClick={openDatesEditor}
             >
               Change dates
@@ -262,14 +262,14 @@ export function TimelineCompareView() {
         </Card>
 
         <Card padding="sm" className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-inter text-[12px] text-[var(--text-muted)]">
               Second Date Range ({comparison.secondDays} days)
             </p>
             <Button
               type="button"
               variant="ghost"
-              className="min-h-[36px] px-3 py-1.5 text-[12px]"
+              className="min-h-[36px] shrink-0 whitespace-nowrap px-3 py-1.5 text-[12px]"
               onClick={openDatesEditor}
             >
               Change dates

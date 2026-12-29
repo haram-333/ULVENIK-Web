@@ -224,20 +224,20 @@ export function DogMediaTab({
       </div>
 
       {/* Collections, Favourites & Media Storage Shortcuts */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Link href={`/dogs/${dog.id}/media/collections` as Route}>
-          <Button variant="secondary" className="min-h-[38px] px-3.5 text-[13px]">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <Link href={`/dogs/${dog.id}/media/collections` as Route} className="w-full sm:w-auto">
+          <Button variant="secondary" className="min-h-[40px] w-full px-2.5 text-[12px] sm:w-auto sm:px-4 sm:text-[13px]">
             Collections
           </Button>
         </Link>
-        <Link href={`/dogs/${dog.id}/media/favourites` as Route}>
-          <Button variant="secondary" className="min-h-[38px] px-3.5 text-[13px]">
+        <Link href={`/dogs/${dog.id}/media/favourites` as Route} className="w-full sm:w-auto">
+          <Button variant="secondary" className="min-h-[40px] w-full px-2.5 text-[12px] sm:w-auto sm:px-4 sm:text-[13px]">
             Favourites
           </Button>
         </Link>
-        <Link href={`/dogs/${dog.id}/media/storage` as Route}>
-          <Button variant="ghost" className="min-h-[38px] px-3.5 text-[13px]">
-            Media Storage
+        <Link href={`/dogs/${dog.id}/media/storage` as Route} className="w-full sm:w-auto">
+          <Button variant="secondary" className="min-h-[40px] w-full px-2.5 text-[12px] sm:w-auto sm:px-4 sm:text-[13px]">
+            Storage
           </Button>
         </Link>
         {filtered.items.length > 0 ? (

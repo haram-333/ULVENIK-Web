@@ -514,16 +514,17 @@ export function CalendarView() {
         >
           ← Back to Timeline
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <Link
             href={`${APP_ROUTES.calendarSearch}?dogId=${encodeURIComponent(activeDog?.id ?? ALL_DOGS_SCOPE)}&category=${encodeURIComponent(categoryFilter)}&date=${encodeURIComponent(selectedYmd)}&view=${encodeURIComponent(viewMode)}` as Route}
+            className="w-full sm:w-auto"
           >
-            <Button variant="secondary">Search</Button>
+            <Button variant="secondary" className="w-full px-3 text-[13px] sm:w-auto sm:px-5 sm:text-[14px]">Search</Button>
           </Link>
-          <Button variant="secondary" onClick={openCreateEventModal}>
+          <Button variant="secondary" className="w-full px-3 text-[13px] sm:w-auto sm:px-5 sm:text-[14px]" onClick={openCreateEventModal}>
             Create Event
           </Button>
-          <Button onClick={() => setAddOpen(true)}>Add Record</Button>
+          <Button className="w-full px-3 text-[13px] sm:w-auto sm:px-5 sm:text-[14px]" onClick={() => setAddOpen(true)}>Add Record</Button>
         </div>
       </div>
 

@@ -294,7 +294,10 @@ export function MoreHubView() {
                 {displayName}
               </h2>
               <p className="truncate font-inter text-[12px] text-[var(--text-muted)]">
-                {emailLabel} · {dict.myProfileHelper}
+                {emailLabel}
+              </p>
+              <p className="font-inter text-[11px] font-medium text-[var(--accent-mint)]">
+                {dict.myProfileHelper}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {planParts.map((label) => (
