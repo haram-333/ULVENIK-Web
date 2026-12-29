@@ -244,11 +244,12 @@ export function DogProfileView({ dogId }: { dogId: string }) {
   return (
     <div className="space-y-6 pb-8">
       {/* 01. Full-Width Cover Photo & Profile Header (No duplicate square avatar!) */}
-      <div className="relative h-[230px] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-section)] sm:h-[270px]">
+      <div className="relative aspect-[16/9] max-h-[340px] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-section)]">
         <DogPhoto
           mediaId={dog.coverMediaId ?? dog.thumbnailMediaId}
           alt={`${dog.name} Cover`}
           shape="wide"
+          objectPositionClass={dog.coverMediaId ? "object-center" : "object-[50%_25%]"}
           className="h-full w-full"
           iconSize={48}
         />
@@ -381,7 +382,7 @@ export function DogProfileView({ dogId }: { dogId: string }) {
                 data-sliding-item={tab.id}
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[42px] shrink-0 cursor-pointer border-b-2 border-transparent px-4 font-inter text-[13px] font-medium transition-colors duration-200 active:scale-[0.97] whitespace-nowrap ${
+                className={`min-h-[42px] shrink-0 cursor-pointer border-b-2 border-transparent px-2.5 font-inter text-[12px] font-medium transition-colors duration-200 active:scale-[0.97] whitespace-nowrap sm:px-4 sm:text-[13px] ${
                   active
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"

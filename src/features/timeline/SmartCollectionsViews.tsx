@@ -280,7 +280,7 @@ export function SmartCollectionsHubView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search collections..."
-              className="min-h-[42px] min-w-[200px] flex-1 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3.5 font-inter text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="min-h-[42px] min-w-0 flex-1 basis-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3.5 font-inter text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] sm:basis-auto sm:min-w-[200px]"
             />
             <select
               aria-label="Sort Collections"
@@ -290,7 +290,7 @@ export function SmartCollectionsHubView() {
                   e.target.value as "grouped" | "most_events" | "pinned_first",
                 )
               }
-              className="min-h-[42px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[13px]"
+              className="min-h-[42px] min-w-0 flex-1 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[13px] sm:flex-none"
             >
               <option value="grouped">Grouped</option>
               <option value="most_events">Most Events</option>
@@ -300,7 +300,7 @@ export function SmartCollectionsHubView() {
               aria-label="Collection Type"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="min-h-[42px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[13px]"
+              className="min-h-[42px] min-w-0 flex-1 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3 font-inter text-[13px] sm:flex-none"
             >
               <option value="all">All Collections</option>
               <option value="my_collections">My Collections</option>

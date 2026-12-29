@@ -175,7 +175,7 @@ export function DogsDirectoryView() {
       {/* Sticky Search, Filter & View Controls */}
       <div className="sticky top-[68px] z-20 -mx-4 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 md:-mx-10 md:px-10 lg:-mx-12 lg:px-12">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-[220px]">
             <UlvenikIcon
               action="action.search"
               size={17}

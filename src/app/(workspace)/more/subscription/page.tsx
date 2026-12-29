@@ -137,7 +137,7 @@ export default function SubscriptionAndPacksPage() {
 
       {/* Core Membership */}
       <Card padding="lg" className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-barlow text-[22px] font-bold uppercase tracking-[0.03em]">
@@ -178,7 +178,7 @@ export default function SubscriptionAndPacksPage() {
               card.key === "sport_pack" ? sportEnabled : trainerEnabled;
             return (
               <Card key={card.key} padding="lg" className="space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-barlow text-[22px] font-bold uppercase tracking-[0.03em]">
@@ -206,6 +206,7 @@ export default function SubscriptionAndPacksPage() {
                     variant={isActive ? "secondary" : "primary"}
                     disabled={busyPack === card.key}
                     onClick={() => handlePackAction(card.key)}
+                    className="w-full sm:w-auto"
                   >
                     {isActive
                       ? backendAuthed

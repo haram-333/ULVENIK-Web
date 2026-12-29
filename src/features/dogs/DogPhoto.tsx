@@ -9,6 +9,7 @@ export interface DogPhotoProps {
   alt: string;
   shape?: "square" | "wide";
   className?: string;
+  objectPositionClass?: string;
   iconSize?: number;
 }
 
@@ -21,6 +22,7 @@ export function DogPhoto({
   alt,
   shape = "square",
   className = "",
+  objectPositionClass = "object-center",
   iconSize = 24,
 }: DogPhotoProps) {
   const objectUrl = useMediaObjectUrl(mediaId);
@@ -34,7 +36,7 @@ export function DogPhoto({
         width={shape === "wide" ? 1280 : 320}
         height={shape === "wide" ? 720 : 320}
         unoptimized
-        className={`object-cover ${className}`}
+        className={`object-cover ${objectPositionClass} ${className}`}
       />
     );
   }

@@ -171,7 +171,7 @@ export function NotificationsInboxView() {
           selected ? "border-[var(--accent-mint)]" : "hover:border-[var(--accent-moss)]"
         }`}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <button
             type="button"
             onClick={() => handleOpenItem(item)}

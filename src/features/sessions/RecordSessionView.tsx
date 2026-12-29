@@ -544,16 +544,16 @@ export function RecordSessionView({
   return (
     <Container preset="settings" className="space-y-6 pb-10">
       {/* Header: Cancel top-left, Centered Title (NO duplicate top-right Save!) */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:flex-nowrap sm:gap-3">
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3.5 font-inter text-[13px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-moss)]"
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3.5 font-inter text-[13px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-moss)]"
         >
           Cancel
         </button>
 
-        <h1 className="truncate font-barlow text-[26px] font-extrabold uppercase leading-none sm:text-[32px]">
+        <h1 className="order-3 w-full text-center font-barlow text-[24px] font-extrabold uppercase leading-none sm:order-none sm:w-auto sm:truncate sm:text-[32px]">
           {headingTitle}
         </h1>
 
@@ -562,12 +562,12 @@ export function RecordSessionView({
             type="button"
             disabled={saving || !activeDogId}
             onClick={() => submitSession(true)}
-            className="inline-flex min-h-[40px] items-center rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3.5 font-inter text-[13px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-moss)] hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-section)] px-3.5 font-inter text-[13px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-moss)] hover:text-[var(--text-primary)]"
           >
             Save Draft
           </button>
         ) : (
-          <span className="w-[84px]" aria-hidden="true" />
+          <span className="hidden w-[84px] sm:inline-block" aria-hidden="true" />
         )}
       </div>
 
@@ -623,8 +623,8 @@ export function RecordSessionView({
               }}
               placeholder={
                 dateTimeLocal
-                  ? `Optional — defaults to "${formatDefaultSessionTitle(category, dateTimeLocal)}"`
-                  : "Optional — leave blank for an automatically generated title"
+                  ? `Default: ${formatDefaultSessionTitle(category, dateTimeLocal)}`
+                  : "Optional — auto-generated title"
               }
               className="min-h-[46px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-inter text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] md:text-[14px]"
             />
@@ -668,7 +668,7 @@ export function RecordSessionView({
                     setLocationName(e.target.value);
                     setDirty(true);
                   }}
-                  placeholder="Choose a saved location or enter a new one"
+                  placeholder="Choose or enter location"
                   className="min-h-[46px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-inter text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] md:text-[14px]"
                 />
                 <datalist id="saved-dog-locations">
@@ -676,7 +676,7 @@ export function RecordSessionView({
                     <option key={loc} value={loc} />
                   ))}
                 </datalist>
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
                   <input
                     type="number"
                     step="any"
@@ -685,7 +685,7 @@ export function RecordSessionView({
                       setLatitudeStr(e.target.value);
                       setDirty(true);
                     }}
-                    placeholder="Map latitude (optional)"
+                    placeholder="Latitude (optional)"
                     aria-label="Map latitude"
                     className="min-h-[40px] rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 font-inter text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                   />
@@ -697,7 +697,7 @@ export function RecordSessionView({
                       setLongitudeStr(e.target.value);
                       setDirty(true);
                     }}
-                    placeholder="Map longitude (optional)"
+                    placeholder="Longitude (optional)"
                     aria-label="Map longitude"
                     className="min-h-[40px] rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 font-inter text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                   />

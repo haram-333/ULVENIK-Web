@@ -157,7 +157,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Content Wrapper */}
-      <div className="flex min-h-screen min-w-0 flex-col pb-[76px] md:pb-0 md:ps-[76px] lg:ps-[244px]">
+      <div className="flex min-h-screen min-w-0 flex-col pb-[112px] md:pb-8 md:ps-[76px] lg:ps-[244px]">
         <header className="sticky top-0 z-30 flex h-[68px] w-full items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 px-4 backdrop-blur-md sm:px-6 md:px-10 lg:px-12">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
             <Link
@@ -171,7 +171,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 width={96}
                 height={24}
                 priority
-                className="h-[22px] w-auto"
+                className="h-[20px] w-auto sm:h-[22px]"
               />
             </Link>
           </div>
@@ -180,7 +180,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <SyncStatusBadge />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <div className="md:hidden">
               <SyncStatusBadge compactOnMobile />
             </div>

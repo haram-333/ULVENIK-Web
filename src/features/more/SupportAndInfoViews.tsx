@@ -582,7 +582,7 @@ export function ContactSupportView() {
               id="support-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="min-h-[44px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 font-inter text-[14px] text-[var(--text-primary)]"
+              className="min-h-[44px] w-full truncate rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pe-8 ps-3 font-inter text-[14px] text-[var(--text-primary)]"
             >
               <option>General Enquiry</option>
               <option>Account &amp; Sign-In</option>
@@ -814,7 +814,7 @@ export function ReportBugView() {
               id="bug-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="min-h-[44px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 font-inter text-[14px] text-[var(--text-primary)]"
+              className="min-h-[44px] w-full truncate rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pe-8 ps-3 font-inter text-[14px] text-[var(--text-primary)]"
             >
               <option>App Error / Unexpected Behaviour</option>
               <option>Sync / Offline Storage</option>
@@ -1062,7 +1062,7 @@ export function FeatureRequestsView() {
                 id="fr-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="min-h-[44px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 font-inter text-[14px] text-[var(--text-primary)]"
+                className="min-h-[44px] w-full truncate rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] pe-8 ps-3 font-inter text-[14px] text-[var(--text-primary)]"
               >
                 <option>Training</option>
                 <option>Strength &amp; Conditioning</option>

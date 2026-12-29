@@ -537,24 +537,24 @@ export function CalendarView() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Button
             type="button"
             variant="secondary"
             aria-label={`Previous ${viewMode}`}
-            className="min-h-[36px] px-3 py-1.5 text-[12px]"
+            className="min-h-[36px] px-2.5 py-1.5 text-[12px] sm:px-3"
             onClick={stepBackward}
           >
             ←
           </Button>
-          <span className="min-w-[140px] text-center font-barlow text-[18px] font-bold uppercase tracking-[0.03em] text-[var(--text-primary)]">
+          <span className="min-w-0 text-center font-barlow text-[17px] font-bold uppercase tracking-[0.03em] text-[var(--text-primary)] sm:min-w-[140px] sm:text-[18px]">
             {navigationHeading}
           </span>
           <Button
             type="button"
             variant="secondary"
             aria-label={`Next ${viewMode}`}
-            className="min-h-[36px] px-3 py-1.5 text-[12px]"
+            className="min-h-[36px] px-2.5 py-1.5 text-[12px] sm:px-3"
             onClick={stepForward}
           >
             →
@@ -562,7 +562,7 @@ export function CalendarView() {
           <Button
             type="button"
             variant="ghost"
-            className="min-h-[36px] px-3 py-1.5 text-[12px]"
+            className="min-h-[36px] px-2.5 py-1.5 text-[12px] sm:px-3"
             onClick={() => setSelectedYmdOverride(todayYmd)}
           >
             Today
@@ -627,7 +627,7 @@ export function CalendarView() {
                   key={cellYmd}
                   type="button"
                   onClick={() => setSelectedYmdOverride(cellYmd)}
-                  className={`flex min-h-[52px] flex-col items-center justify-between rounded-[10px] p-1.5 font-inter text-[13px] transition-colors ${
+                  className={`flex h-[56px] flex-col items-center justify-between rounded-[10px] p-1 font-inter text-[13px] transition-colors sm:h-[64px] sm:p-1.5 ${
                     isSelected
                       ? "bg-[var(--accent-primary)] text-[var(--text-on-accent)]"
                       : isToday

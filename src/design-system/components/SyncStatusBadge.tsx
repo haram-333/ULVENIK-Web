@@ -68,12 +68,11 @@ export function SyncStatusBadge({
       className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-section)] px-2.5 py-1 font-inter text-[11px] font-medium text-[var(--text-secondary)] transition-all duration-200 sm:px-3 sm:text-[12px]"
     >
       <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-200 ${dotClass}`} />
-      <AnimatedText
-        transitionKey={state}
-        className={compactOnMobile ? "hidden sm:inline" : ""}
-      >
-        {LABELS[state]}
-      </AnimatedText>
+      <span className={compactOnMobile ? "hidden sm:inline" : ""}>
+        <AnimatedText transitionKey={state}>
+          {LABELS[state]}
+        </AnimatedText>
+      </span>
     </span>
   );
 }
