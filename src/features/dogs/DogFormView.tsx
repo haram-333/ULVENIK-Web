@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import type { DogRecord, DogSex } from "@/core/db/schema";
 import {
   allowedDogOwnershipGroups,
@@ -69,6 +69,21 @@ export function DogFormView({ existingDog }: DogFormViewProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!existingDog || dirty) return;
+    setName(existingDog.name ?? "");
+    setBreed(existingDog.breed ?? "");
+    setSex(existingDog.sex ?? "male");
+    setOwnershipGroup(existingDog.ownershipGroup ?? "my_dogs");
+    const hasYears =
+      existingDog.ageYearsOverride !== null &&
+      existingDog.ageYearsOverride !== undefined;
+    setAgeMode(hasYears ? "years" : "dob");
+    setDateOfBirthIso(existingDog.dateOfBirthIso?.slice(0, 10) ?? "");
+    setAgeYearsInput(hasYears ? String(existingDog.ageYearsOverride) : "");
+    setIsMemorial(Boolean(existingDog.isMemorial));
+  }, [existingDog, dirty]);
 
   const handleBack = () => {
     if (dirty) {

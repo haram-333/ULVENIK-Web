@@ -52,7 +52,13 @@ export default function SubscriptionAndPacksPage() {
   const [busyPack, setBusyPack] = useState<PackEntitlement | null>(null);
   const [redeemInput, setRedeemInput] = useState("");
   const [redeemBusy, setRedeemBusy] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const backendAuthed = mounted && isBackendAuthenticated();
   const sportEnabled = hasSportPack(accountCtx.entitlements);
   const trainerEnabled = hasTrainerPack(accountCtx.entitlements);
 
@@ -202,10 +208,10 @@ export default function SubscriptionAndPacksPage() {
                     onClick={() => handlePackAction(card.key)}
                   >
                     {isActive
-                      ? isBackendAuthenticated()
+                      ? backendAuthed
                         ? "Active"
                         : "Disable Pack"
-                      : isBackendAuthenticated()
+                      : backendAuthed
                         ? `Subscribe ${card.priceLabel}`
                         : "Enable Pack"}
                   </Button>
