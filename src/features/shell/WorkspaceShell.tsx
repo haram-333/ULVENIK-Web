@@ -159,11 +159,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       {/* Main Content Wrapper */}
       <div className="flex min-h-screen min-w-0 flex-col pb-[112px] md:pb-8 md:ps-[76px] lg:ps-[244px]">
         <header className="sticky top-0 z-30 flex h-[68px] w-full items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 px-4 backdrop-blur-md sm:px-6 md:px-10 lg:px-12">
-          <div className="flex min-w-0 items-center gap-2 md:hidden">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden md:hidden">
             <Link
               href={APP_ROUTES.home}
               aria-label="ULVENIK Home"
-              className="inline-flex shrink-0 items-center"
+              className="inline-flex min-w-0 max-w-full items-center"
             >
               <BrandLogo
                 variant="wordmark"
@@ -171,7 +171,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 width={96}
                 height={24}
                 priority
-                className="h-[20px] w-auto sm:h-[22px]"
+                className="h-[18px] w-auto max-w-[125px] object-left sm:h-[22px] sm:max-w-[155px]"
               />
             </Link>
           </div>

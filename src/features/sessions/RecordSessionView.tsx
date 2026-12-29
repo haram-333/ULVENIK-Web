@@ -621,11 +621,7 @@ export function RecordSessionView({
                 setTitle(e.target.value);
                 setDirty(true);
               }}
-              placeholder={
-                dateTimeLocal
-                  ? `Default: ${formatDefaultSessionTitle(category, dateTimeLocal)}`
-                  : "Optional — auto-generated title"
-              }
+              placeholder="Optional — auto-generated title"
               className="min-h-[46px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-inter text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] md:text-[14px]"
             />
           </div>
@@ -1382,7 +1378,7 @@ export function RecordSessionView({
                   setPurpose(e.target.value);
                   setDirty(true);
                 }}
-                placeholder="Describe why this session was recorded..."
+                placeholder="Session purpose (optional)"
                 className="min-h-[44px] w-full rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-inter text-[16px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] md:text-[14px]"
               />
             </div>
